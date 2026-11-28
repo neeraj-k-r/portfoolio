@@ -8999,6 +8999,19 @@ function pageAmber(p) {
     </div>
     <script>
       (function(){
+        var heroEl = document.getElementById('home');
+        var headlineEl = heroEl ? heroEl.querySelector('.amb-hero-headline') : null;
+        if (heroEl && headlineEl) {
+          heroEl.addEventListener('mousemove', function(e) {
+            var rect = heroEl.getBoundingClientRect();
+            var nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+            var ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+            headlineEl.style.transform = 'perspective(1000px) rotateX(' + (-ny * 6).toFixed(2) + 'deg) rotateY(' + (nx * 8).toFixed(2) + 'deg)';
+          }, { passive: true });
+          heroEl.addEventListener('mouseleave', function() {
+            headlineEl.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+          });
+        }
         var cursor = document.getElementById('amb-cursor');
         if (cursor) {
           window.addEventListener('mousemove', function(e) {

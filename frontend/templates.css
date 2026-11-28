@@ -15833,6 +15833,10 @@ body[data-template="amber"] {
   font-size: clamp(3.4rem, 9.5vw, 9rem);
   text-transform: uppercase; margin: 0 0 3rem;
   position: relative; z-index: 1;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform: perspective(1000px);
+  transition: transform 0.18s var(--amb-ease-expo);
 }
 .amb-line-light { display: block; color: var(--amb-muted); font-weight: 400; }
 .amb-line-bold { display: block; color: var(--amb-white); }

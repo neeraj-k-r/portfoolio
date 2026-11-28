@@ -11315,9 +11315,22 @@ function renderAmber(p) {
     </div>
   `;
 
-  // Interactive cursor
+  // Interactive cursor & 3D hero headline tilt
   const cursor = document.getElementById('amb-cursor');
   const root = document.getElementById('ambRoot');
+  const heroEl = document.getElementById('home');
+  const headlineEl = heroEl ? heroEl.querySelector('.amb-hero-headline') : null;
+  if (heroEl && headlineEl && typeof heroEl.addEventListener === 'function') {
+    heroEl.addEventListener('mousemove', (e) => {
+      const rect = heroEl.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      headlineEl.style.transform = `perspective(1000px) rotateX(${(-ny * 6).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg)`;
+    }, { passive: true });
+    heroEl.addEventListener('mouseleave', () => {
+      headlineEl.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+    });
+  }
   if (cursor && root && typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('mousemove', (e) => {
       cursor.style.left = e.clientX + 'px';
