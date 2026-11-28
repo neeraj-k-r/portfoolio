@@ -281,6 +281,42 @@ async function cloudUpdatePassword(password) {
   if (error) throw error;
   return data;
 }
+async function cloudHasAcceptedTerms(profile) {
+  if (profile && profile.terms_accepted === true) return true;
+  const sb = cloud();
+  if (!sb) return false;
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return false;
+    if (user.user_metadata && user.user_metadata.terms_accepted === true) return true;
+    const { data } = await sb.from('profiles').select('terms_accepted').eq('user_id', user.id).maybeSingle();
+    if (data && data.terms_accepted === true) return true;
+  } catch (e) {}
+  return false;
+}
+async function cloudAcceptTerms(version = '2026-11-28', profile = null) {
+  const acceptedAt = new Date().toISOString();
+  const payload = { terms_accepted: true, terms_accepted_at: acceptedAt, terms_version: version };
+  const sb = cloud();
+  if (!sb) return payload;
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return payload;
+  try {
+    await sb.auth.updateUser({ data: payload });
+  } catch (e) {}
+  try {
+    const upd = await sb.from('profiles').update(payload).eq('user_id', user.id);
+    if (upd.error && isMissingColumnError(upd.error)) {
+      // Schema not yet migrated; auth user_metadata still persists acceptance
+    }
+  } catch (e) {}
+  if (profile && typeof profile === 'object') {
+    profile.terms_accepted = true;
+    profile.terms_accepted_at = acceptedAt;
+    profile.terms_version = version;
+  }
+  return payload;
+}
 async function cloudMyProfile() {
   const sb = cloud(); if (!sb) return null;
   const { data: { user } } = await sb.auth.getUser();

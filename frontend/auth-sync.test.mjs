@@ -90,6 +90,9 @@ test('Auth state synchronization and configuration tests', async (t) => {
     assert.ok(fs.existsSync('frontend/terms.html'), 'frontend/terms.html must exist');
     assert.match(indexHtml, /id="authTermsCheck"/);
     assert.match(indexHtml, /id="authTermsGroup"/);
+    assert.match(indexHtml, /id="termsConsentModal"/);
+    assert.match(indexHtml, /id="termsModalAcceptBtn"/);
+    assert.match(indexHtml, /maybePromptTermsAcceptance/);
     assert.match(indexHtml, /href="\/terms"/);
     assert.match(schemaSql, /terms_accepted boolean default false/);
     assert.match(schemaSql, /terms_accepted_at timestamptz/);
@@ -97,6 +100,8 @@ test('Auth state synchronization and configuration tests', async (t) => {
     assert.match(supabaseConfigJs, /terms_accepted:/);
     assert.match(supabaseConfigJs, /terms_accepted_at:/);
     assert.match(supabaseConfigJs, /terms_version:/);
+    assert.match(supabaseConfigJs, /async function cloudAcceptTerms/);
+    assert.match(supabaseConfigJs, /async function cloudHasAcceptedTerms/);
   });
 
   await t.test('index.html inline script compiles cleanly without syntax errors', () => {
