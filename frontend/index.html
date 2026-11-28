@@ -2112,8 +2112,7 @@ if($('authGoBtn')) $('authGoBtn').addEventListener('click', async () => {
     if (typeof cloudEnabled === 'function' && cloudEnabled()) {
       if (currentAuthMode === 'signup') {
         const data = await cloudSignUp(email, pass, {
-          terms_accepted: true,
-          terms_accepted_at: termsAcceptedAt,
+          terms_accepted: false,
           terms_version: termsVersion
         });
         if (!data.session) {
@@ -2139,8 +2138,7 @@ if($('authGoBtn')) $('authGoBtn').addEventListener('click', async () => {
               status: 'approved',
               template: 'midnight',
               track: 'tech',
-              terms_accepted: true,
-              terms_accepted_at: termsAcceptedAt,
+              terms_accepted: false,
               terms_version: termsVersion
             };
             try {
