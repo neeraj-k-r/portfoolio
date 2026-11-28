@@ -11319,7 +11319,7 @@ function renderAmber(p) {
   const cursor = document.getElementById('amb-cursor');
   const root = document.getElementById('ambRoot');
   const heroEl = document.getElementById('home');
-  const headlineEl = heroEl ? heroEl.querySelector('.amb-hero-headline') : null;
+  const headlineEl = typeof document.querySelector === 'function' ? document.querySelector('.amb-hero-headline') : null;
   if (heroEl && headlineEl && typeof heroEl.addEventListener === 'function') {
     heroEl.addEventListener('mousemove', (e) => {
       const rect = heroEl.getBoundingClientRect();
