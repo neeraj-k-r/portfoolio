@@ -8899,14 +8899,19 @@ function pageAmber(p) {
           </div>
         </div>
         <div class="amb-services-grid">
-          ${services.map(sv => `
+          ${services.map(sv => {
+            const rawIcon = String(sv.icon || '⚡').trim();
+            const isIconCls = /^(fa-|fas |far |fab |fal |bx |uil )/.test(rawIcon) || rawIcon.includes('fa-');
+            const iconHtml = isIconCls ? `<i class="${esc(rawIcon)}"></i>` : esc(rawIcon);
+            return `
             <div class="amb-service-card">
-              <span class="amb-service-icon" aria-hidden="true">${esc(sv.icon || '⚡')}</span>
+              <span class="amb-service-icon" aria-hidden="true">${iconHtml}</span>
               <h3 class="amb-service-title">${esc(sv.title || sv.name || 'Engineering')}</h3>
               <p class="amb-service-desc">${esc(sv.desc || sv.description || '')}</p>
               <a href="#contact" class="amb-service-explore">Explore →</a>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       </section>
 
