@@ -9777,6 +9777,13 @@ function renderMythosCelestialMoon() {
     <div class="mythos-celestial-moon" aria-hidden="true">
       <div class="mythos-moon-surface"></div>
       <div class="mythos-moon-glow"></div>
+    </div>`;
+}
+
+function renderMythosConstellations() {
+  return `
+    <div class="mythos-constellations" aria-hidden="true">
+      <svg class="mythos-constellation-svg" viewBox="0 0 500 500" fill="none">
         <circle cx="250" cy="250" r="190" stroke="rgba(196, 165, 252, 0.22)" stroke-width="1" stroke-dasharray="2 3"/>
         <circle cx="250" cy="250" r="230" stroke="rgba(255, 255, 255, 0.08)" stroke-width="0.8"/>
         <line x1="50" y1="250" x2="450" y2="250" stroke="rgba(196, 165, 252, 0.12)" stroke-width="0.7"/>
