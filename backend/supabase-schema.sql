@@ -185,16 +185,24 @@ begin
     final_u := substr(base_u, 1, 20) || '-' || c;
   end loop;
 
-  insert into public.profiles (username, user_id, name, title, email, status)
+  insert into public.profiles (username, user_id, name, title, email, status, terms_accepted, terms_accepted_at, terms_version)
   values (
     final_u,
     new.id,
     initcap(regexp_replace(split_part(new.email, '@', 1), '[^a-zA-Z0-9]', ' ', 'g')),
     'Creator & Developer',
     new.email,
-    'approved'
+    'approved',
+    coalesce((new.raw_user_meta_data ->> 'terms_accepted')::boolean, false),
+    nullif(new.raw_user_meta_data ->> 'terms_accepted_at', '')::timestamptz,
+    coalesce(new.raw_user_meta_data ->> 'terms_version', '')
   )
-  on conflict (username) do update set user_id = excluded.user_id, email = excluded.email;
+  on conflict (username) do update set
+    user_id = excluded.user_id,
+    email = excluded.email,
+    terms_accepted = coalesce(public.profiles.terms_accepted, false) or excluded.terms_accepted,
+    terms_accepted_at = coalesce(public.profiles.terms_accepted_at, excluded.terms_accepted_at),
+    terms_version = case when coalesce(public.profiles.terms_version, '') <> '' then public.profiles.terms_version else excluded.terms_version end;
 
   return new;
 end;
@@ -209,4 +217,9 @@ create trigger on_auth_user_created
 alter table profiles add column if not exists show_pet boolean default false;
 alter table profiles add column if not exists pet_greeting text default '';
 alter table profiles add column if not exists pet_type text default 'goku';
+
+-- 11) Terms of Service acceptance tracking (legal audit trail)
+alter table profiles add column if not exists terms_accepted boolean default false;
+alter table profiles add column if not exists terms_accepted_at timestamptz;
+alter table profiles add column if not exists terms_version text default '';
 

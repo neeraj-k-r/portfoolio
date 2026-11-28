@@ -90,7 +90,7 @@ async function cloudSaveProfile(p) {
   // New columns may not exist yet if the owner never re-ran supabase-schema.sql.
   // Try the full lookup first, then fall back to status-only so saves never break.
   let existing = null;
-  const full = await sb.from('profiles').select('status,site_type,site_path,show_instagram').eq('user_id', user.id).maybeSingle();
+  const full = await sb.from('profiles').select('status,site_type,site_path,show_instagram,terms_accepted,terms_accepted_at,terms_version').eq('user_id', user.id).maybeSingle();
   if (!full.error) existing = full.data;
   else if (isMissingColumnError(full.error)) {
     const core = await sb.from('profiles').select('status').eq('user_id', user.id).maybeSingle();
@@ -129,6 +129,19 @@ async function cloudSaveProfile(p) {
       : (existing && typeof existing.show_pet === 'boolean' ? existing.show_pet : false),
     pet_greeting: (typeof p.petGreeting === 'string' ? p.petGreeting : (typeof p.pet_greeting === 'string' ? p.pet_greeting : (existing && existing.pet_greeting))) || '',
     pet_type: (typeof p.petType === 'string' ? p.petType : (typeof p.pet_type === 'string' ? p.pet_type : (existing && existing.pet_type))) || 'goku',
+    terms_accepted: Boolean(
+      p.terms_accepted === true ||
+      (existing && existing.terms_accepted === true) ||
+      (user.user_metadata && user.user_metadata.terms_accepted === true)
+    ),
+    terms_accepted_at: p.terms_accepted_at ||
+      (existing && existing.terms_accepted_at) ||
+      (user.user_metadata && user.user_metadata.terms_accepted_at) ||
+      null,
+    terms_version: p.terms_version ||
+      (existing && existing.terms_version) ||
+      (user.user_metadata && user.user_metadata.terms_version) ||
+      '',
   };
   if (p.site_type === 'upload') row.site_updated_at = new Date().toISOString();
   const res = await sb.from('profiles').upsert(row, { onConflict: 'username' });
@@ -137,7 +150,7 @@ async function cloudSaveProfile(p) {
   // the whole upsert, which would lose ALL edits. Retry once with core fields
   // only — a partial save beats no save. Owner fix: re-run supabase-schema.sql.
   if (isMissingColumnError(res.error)) {
-    const { experience, education, certifications, resume, site_type, site_path, site_updated_at, show_instagram, show_pet, pet_greeting, pet_type, track, works, about_story, about_headline, about_badge, about_origin, about_stats, ...core } = row;
+    const { experience, education, certifications, resume, site_type, site_path, site_updated_at, show_instagram, show_pet, pet_greeting, pet_type, track, works, about_story, about_headline, about_badge, about_origin, about_stats, terms_accepted, terms_accepted_at, terms_version, ...core } = row;
     const retry = await sb.from('profiles').upsert(core, { onConflict: 'username' });
     if (!retry.error) return { ...core, _partial: true };
   }
@@ -240,9 +253,10 @@ async function cloudDeleteSite(username) {
   }
   return removed;
 }
-async function cloudSignUp(email, password) {
+async function cloudSignUp(email, password, metadata) {
   const sb = cloud(); if (!sb) throw new Error('cloud-off');
-  const { data, error } = await sb.auth.signUp({ email, password });
+  const opts = (metadata && typeof metadata === 'object') ? { email, password, options: { data: metadata } } : { email, password };
+  const { data, error } = await sb.auth.signUp(opts);
   if (error) throw error;
   return data; // data.session is null when email confirmation is ON — user must click inbox link, then log in
 }

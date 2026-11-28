@@ -118,6 +118,16 @@
   status = 200
 
 [[redirects]]
+  from = "/terms"
+  to = "/frontend/terms.html"
+  status = 200
+
+[[redirects]]
+  from = "/terms-of-service"
+  to = "/frontend/terms.html"
+  status = 200
+
+[[redirects]]
   from = "/developer-portfolio-maker"
   to = "/frontend/index.html"
   status = 200

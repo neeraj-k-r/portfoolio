@@ -84,6 +84,21 @@ test('Auth state synchronization and configuration tests', async (t) => {
     assert.match(supabaseConfigJs, /onConflict:\s*'username'/);
   });
 
+  await t.test('Terms of Service page, signup checkbox, and database persistence exist', () => {
+    const schemaSql = fs.readFileSync('backend/supabase-schema.sql', 'utf8');
+    const supabaseConfigJs = fs.readFileSync('backend/supabase-config.js', 'utf8');
+    assert.ok(fs.existsSync('frontend/terms.html'), 'frontend/terms.html must exist');
+    assert.match(indexHtml, /id="authTermsCheck"/);
+    assert.match(indexHtml, /id="authTermsGroup"/);
+    assert.match(indexHtml, /href="\/terms"/);
+    assert.match(schemaSql, /terms_accepted boolean default false/);
+    assert.match(schemaSql, /terms_accepted_at timestamptz/);
+    assert.match(schemaSql, /terms_version text default ''/);
+    assert.match(supabaseConfigJs, /terms_accepted:/);
+    assert.match(supabaseConfigJs, /terms_accepted_at:/);
+    assert.match(supabaseConfigJs, /terms_version:/);
+  });
+
   await t.test('index.html inline script compiles cleanly without syntax errors', () => {
     const scriptMatch = indexHtml.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
     assert.ok(scriptMatch, 'Main script tag found');

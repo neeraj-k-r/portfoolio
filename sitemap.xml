@@ -23,6 +23,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://portfoolio.me/terms</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://neerajkr.portfoolio.me/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

@@ -688,6 +688,12 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
               <button type="button" id="togglePass" class="toggle-pass" aria-label="Toggle password visibility"><i class="fa-solid fa-eye"></i></button>
             </div>
           </div>
+          <div id="authTermsGroup" class="auth-terms-group" style="display:flex;align-items:flex-start;gap:10px;margin:10px 0 16px;font-size:12.5px;color:#8a8272;line-height:1.45">
+            <input type="checkbox" id="authTermsCheck" style="margin-top:3px;accent-color:#111;width:16px;height:16px;cursor:pointer;flex-shrink:0">
+            <label for="authTermsCheck" style="cursor:pointer">
+              I agree to the <a href="/terms" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-weight:600">Terms of Service</a> and confirm I am solely responsible for all content published on my portfolio.
+            </label>
+          </div>
           <button class="btn btn-primary-block" id="authGoBtn" type="button"><i class="fa-solid fa-user-plus" id="authGoIcon"></i> <span id="authGoLabel">Create account</span></button>
           <p class="mono auth-msg" id="authMsg"></p>
         </div>
@@ -877,6 +883,7 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
       <p class="lx-footer-tag">© 2026 portfoolio.me • Free developer portfolio hosting. Built for developers.</p>
       <span class="lx-status"><i></i> All systems live</span>
       <div class="lx-footer-links">
+        <a href="/terms">Terms of Service</a>
         <a href="https://github.com/neeraj-k-r/portfoolio" target="_blank" rel="noopener">GitHub</a>
         <a href="mailto:portfoolio.me@gmail.com">Email</a>
         <a href="https://twitter.com/portfoolio_me" target="_blank" rel="noopener">Twitter</a>
@@ -2011,6 +2018,9 @@ function setAuthMode(mode) {
   if ($('authForgotBtn')) {
     $('authForgotBtn').style.display = currentAuthMode === 'login' ? 'inline' : 'none';
   }
+  if ($('authTermsGroup')) {
+    $('authTermsGroup').style.display = currentAuthMode === 'signup' ? 'flex' : 'none';
+  }
   if ($('authMsg')) {
     $('authMsg').textContent = currentAuthMode === 'signup'
       ? 'New here? Create your account, then claim your subdomain.'
@@ -2057,6 +2067,12 @@ if($('authGoBtn')) $('authGoBtn').addEventListener('click', async () => {
   const email = $('authEmail').value.trim(), pass = $('authPass').value;
   if (!/.+@.+\..+/.test(email)) return toast('❌ Enter a valid email address');
   if (pass.length < 6) return toast('❌ Password must be at least 6 characters');
+  if (currentAuthMode === 'signup' && $('authTermsCheck') && !$('authTermsCheck').checked) {
+    if ($('authMsg')) $('authMsg').textContent = '❌ Please accept the Terms of Service to create an account.';
+    return toast('❌ Please accept the Terms of Service');
+  }
+  const termsAcceptedAt = new Date().toISOString();
+  const termsVersion = '2026-11-28';
 
   const btn = $('authGoBtn');
   const label = $('authGoLabel');
@@ -2067,7 +2083,11 @@ if($('authGoBtn')) $('authGoBtn').addEventListener('click', async () => {
   try {
     if (typeof cloudEnabled === 'function' && cloudEnabled()) {
       if (currentAuthMode === 'signup') {
-        const data = await cloudSignUp(email, pass);
+        const data = await cloudSignUp(email, pass, {
+          terms_accepted: true,
+          terms_accepted_at: termsAcceptedAt,
+          terms_version: termsVersion
+        });
         if (!data.session) {
           $('authMsg').innerHTML = '✅ Account created! <strong>Check your email</strong> (and spam folder) for a confirmation link. Click it, then come back and hit <strong>Log in</strong>.';
           setAuthMode('login');
@@ -2090,7 +2110,10 @@ if($('authGoBtn')) $('authGoBtn').addEventListener('click', async () => {
               email: email,
               status: 'approved',
               template: 'midnight',
-              track: 'tech'
+              track: 'tech',
+              terms_accepted: true,
+              terms_accepted_at: termsAcceptedAt,
+              terms_version: termsVersion
             };
             try {
               p = await cloudSaveProfile(starterProfile);
