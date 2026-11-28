@@ -11110,7 +11110,9 @@ function renderAmber(p) {
 
         <h1 class="amb-hero-headline">
           <span class="amb-line-light">${role}</span>
-          <span class="amb-line-bold">${name}<span class="amb-accent-dot">.</span></span>
+          ${nameParts.length > 1
+            ? `<span class="amb-line-bold">${tplEsc(nameParts[0])}</span><span class="amb-line-bold">${tplEsc(nameParts.slice(1).join(' '))}<span class="amb-accent-dot">.</span></span>`
+            : `<span class="amb-line-bold">${name}<span class="amb-accent-dot">.</span></span>`}
         </h1>
 
         <div class="amb-hero-sub">
