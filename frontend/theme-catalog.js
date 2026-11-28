@@ -51,7 +51,8 @@
     clean: { name: 'Cupertino Minimal', handle: '@clean_pro', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80', initials: 'CM' },
     vibrant: { name: 'Rainbow Prism', handle: '@vibrant_ui', avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=120&q=80', initials: 'RP' },
     neon: { name: 'NightCity 2077', handle: '@nightcity', avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=80', initials: 'NC' },
-    hacker: { name: 'Matrix Core', handle: '@hacker_crt', avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=120&q=80', initials: 'MC' }
+    hacker: { name: 'Matrix Core', handle: '@hacker_crt', avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=120&q=80', initials: 'MC' },
+    amber: { name: 'Amber Editorial', handle: '@nithincodesx', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80', initials: 'AE' }
   };
 
   const DEV_THEMES = {
@@ -543,6 +544,20 @@
       accentColor: '#22c55e',
       gradient: 'linear-gradient(135deg, #020c04 0%, #042f14 100%)',
       icon: '💻',
+      dark: true
+    },
+    amber: {
+      id: 'amber',
+      tags: ["ai-engineer","editorial","dark","amber","syne","accordion"],
+      likes: 164,
+      views: '29.4k', author: TECH_AUTHORS['amber'] || { name: 'Portfoolio Studio', handle: '@portfoolio', initials: 'PF' },
+      title: 'Amber Editorial',
+      subtitle: 'Dark #0C0C0C AI editorial with Syne type & #F5A623 amber accents',
+      track: 'tech',
+      badge: 'FEATURED',
+      accentColor: '#F5A623',
+      gradient: 'linear-gradient(135deg, #0C0C0C 0%, #261804 100%)',
+      icon: '🟨',
       dark: true
     }
   };
@@ -1413,6 +1428,15 @@
               <span class="term-green">[ACCESS GRANTED: ROOT]</span><br>
               <span class="term-white">Elliot Alderson // Kernel Hacker</span>
             </div>
+          </div>`;
+
+      case 'amber':
+        return `
+          <div class="shot-chrome dark"><span class="sc-dot"></span><span class="sc-url">amber.portfoolio.me</span></div>
+          <div class="shot-body shot-amber-body">
+            <div class="amber-shot-title">AI ENGINEER<span>.</span></div>
+            <div class="amber-shot-row"><span>01 / Multi-Agent RAG</span><b>2026</b></div>
+            <div class="amber-shot-row"><span>02 / Voice Interface</span><b>2026</b></div>
           </div>`;
 
       case 'gallery':

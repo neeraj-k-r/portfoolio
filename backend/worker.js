@@ -937,7 +937,7 @@ body.illustra-dark-mode{background:#120e1e!important}
 <link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Tajawal:wght@300;400;500;700;800;900&family=Fira+Code:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800;900&family=Turret+Road:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Archivo+Black&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Tajawal:wght@300;400;500;700;800;900&family=Fira+Code:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800;900&family=Turret+Road:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Archivo+Black&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.8/css/line.css">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
@@ -8701,6 +8701,346 @@ function pageGithub(p) {
   </body></html>`;
 }
 
+function pageAmber(p) {
+  const rawName = String(p.name || 'Alex Dev').trim();
+  const name = esc(rawName);
+  const nameParts = rawName.split(/\s+/).filter(Boolean);
+  const firstWord = (nameParts[0] || 'DEV').toUpperCase();
+  const monogram = (nameParts.length >= 2
+    ? (nameParts[0][0] + nameParts[nameParts.length - 1][0])
+    : rawName.slice(0, 2)).toUpperCase() + '.';
+  const role = esc(p.title || 'AI & Full-Stack Engineer');
+  const bio = esc(p.bio || p.summary || p.tagline || 'I build voice AI, autonomous agents, and reliable software systems — bridging cutting-edge research and production-ready products.');
+  const aboutHeadline = esc(p.about_headline || 'I build useful intelligence.');
+  const aboutBody = esc(p.about_story || p.bio || p.tagline || 'Focused on turning ambitious ideas into dependable products — spanning retrieval systems, autonomous workflows, clean interfaces, and full-stack tooling.');
+  const email = p.email || '';
+  const ghUrl = safeUrl(p.github, '');
+  const liUrl = safeUrl(p.linkedin, '');
+  const igUrl = wShowInsta(p) ? safeUrl(p.instagram, '') : '';
+  const year = new Date().getFullYear();
+
+  const skills = (Array.isArray(p.skills) && p.skills.length)
+    ? p.skills.slice(0, 12).map(s => typeof s === 'string' ? s : (s.name || s.title || '')).filter(Boolean)
+    : ['TypeScript', 'Python', 'React', 'Next.js', 'Node.js', 'AI Agents', 'PostgreSQL', 'Docker'];
+
+  const marqueeItems = skills.slice(0, 5);
+  const marqueeSegment = `<div class="amb-marquee-item">${marqueeItems.map(s => `<span>${esc(s)}</span>`).join('<span class="amb-marquee-star" aria-hidden="true">✦</span>')}</div>`;
+
+  const projects = (Array.isArray(p.projects) && p.projects.length) ? p.projects : [
+    { title: 'Verified Multi-Agent RAG', desc: 'Hybrid BM25 + vector retrieval with an independent claim-verification layer.', technologies: ['Retrieval', 'Vector DB', 'Agents'], url: ghUrl || '#work', year: String(year) },
+    { title: 'Realtime Voice Interface', desc: 'Low-latency streaming voice pipeline with tool-calling orchestration.', technologies: ['Voice AI', 'WebSockets', 'LLM'], url: ghUrl || '#work', year: String(year) }
+  ];
+
+  const services = (Array.isArray(p.services) && p.services.length) ? p.services.slice(0, 4) : [
+    { icon: '⚡', title: 'Autonomous Systems & AI', desc: 'Tool-using agents, retrieval pipelines, and multi-step workflows that reason and self-verify.' },
+    { icon: '◆', title: 'Full-Stack Web Products', desc: 'End-to-end builds with modern frontends, resilient APIs, edge workers, and CI/CD.' },
+    { icon: '◎', title: 'Performance & Architecture', desc: 'Clean data models, sub-second edge rendering, and observable production infrastructure.' },
+    { icon: '✦', title: 'Interactive Interfaces', desc: 'Editorial typography, fluid motion systems, and tactile developer experiences.' }
+  ];
+
+  const experience = (Array.isArray(p.experience) && p.experience.length) ? p.experience : [
+    { year: `${year - 1} — Present`, role: p.title || 'Software Engineer', company: 'Independent & Open Source', desc: 'Building production web platforms, developer tooling, and AI-powered applications.', stack: skills.slice(0, 4) }
+  ];
+
+  const ghUserMatch = ghUrl.match(/github\.com\/([A-Za-z0-9-]+)/i);
+  const ghUsername = ghUserMatch ? ghUserMatch[1] : '';
+  const fallbackCells = Array.from({ length: 27 * 7 }, (_, i) => {
+    const lvl = (i * 7 + (i % 5)) % 5;
+    return `<span class="amb-gh-cell" data-l="${lvl > 2 ? (i % 4) : 0}"></span>`;
+  }).join('');
+
+  return `<!DOCTYPE html><html lang="en">${head(p, 'amber')}<body class="portfolio-view" data-template="amber">
+    <div class="amb-root" id="ambRoot">
+      <div id="amb-cursor" aria-hidden="true"></div>
+      <div class="amb-viewport-edge amb-viewport-edge-left" aria-hidden="true"></div>
+      <div class="amb-viewport-edge amb-viewport-edge-right" aria-hidden="true"></div>
+
+      <nav id="amb-nav">
+        <a href="#home" class="amb-nav-logo">${esc(monogram)}</a>
+        <div class="amb-nav-links">
+          <a href="#about" class="amb-nav-link">About</a>
+          <a href="#work" class="amb-nav-link">Work</a>
+          <a href="#services" class="amb-nav-link">Service</a>
+          <a href="#experience" class="amb-nav-link">Experience</a>
+          <a href="#skills" class="amb-nav-link">Skills</a>
+          <a href="#contact" class="amb-nav-link">Contact</a>
+        </div>
+        <a href="#contact" class="amb-nav-available">Available →</a>
+        <button type="button" class="amb-mobile-toggle" id="ambMobileToggle" aria-expanded="false">Menu</button>
+      </nav>
+
+      <div class="amb-mobile-menu" id="ambMobileMenu" aria-hidden="true">
+        <a href="#about" class="amb-mobile-link">About <span>00</span></a>
+        <a href="#work" class="amb-mobile-link">Work <span>01</span></a>
+        <a href="#services" class="amb-mobile-link">Services <span>02</span></a>
+        <a href="#experience" class="amb-mobile-link">Experience <span>03</span></a>
+        <a href="#skills" class="amb-mobile-link">Skills <span>04</span></a>
+        <a href="#contact" class="amb-mobile-link">Contact <span>05</span></a>
+      </div>
+
+      <section id="home" class="amb-hero amb-container">
+        <div class="amb-hero-signal" aria-hidden="true">Live signal / portfolio 01</div>
+        <span aria-hidden="true" class="amb-ambient-scan amb-hero-scan">
+          <span class="amb-ambient-scan-orbit"></span>
+          <span class="amb-ambient-scan-signal"></span>
+        </span>
+        <div class="amb-matrix-rain" aria-hidden="true">
+          <span class="amb-matrix-col" style="left:8%;--amb-speed:13s;--amb-delay:0s">${esc(firstWord)} 0101 ${esc(firstWord)} 1100</span>
+          <span class="amb-matrix-col" style="left:25%;--amb-speed:15s;--amb-delay:-2.4s">001 ${esc(firstWord)} 101 ${esc(firstWord)}</span>
+          <span class="amb-matrix-col" style="left:44%;--amb-speed:17s;--amb-delay:-4.8s">${esc(firstWord)} 1100 010 ${esc(firstWord)}</span>
+          <span class="amb-matrix-col" style="left:64%;--amb-speed:19s;--amb-delay:-7.2s">101 ${esc(firstWord)} 001 ${esc(firstWord)}</span>
+          <span class="amb-matrix-col" style="left:84%;--amb-speed:21s;--amb-delay:-9.6s">${esc(firstWord)} 011 101 ${esc(firstWord)}</span>
+        </div>
+
+        <h1 class="amb-hero-headline">
+          <span class="amb-line-light">${role}</span>
+          <span class="amb-line-bold">${name}<span class="amb-accent-dot">.</span></span>
+        </h1>
+
+        <div class="amb-hero-sub">
+          <p class="amb-hero-description">${bio}</p>
+          <div class="amb-hero-actions">
+            <div class="amb-hero-buttons">
+              <a href="#work" class="amb-btn-solid">View Work</a>
+              <a href="#contact" class="amb-btn-ghost">Get In Touch</a>
+            </div>
+            <div class="amb-hero-stats">
+              <div class="amb-gh-cal">
+                <div class="amb-gh-grid" id="ambGhGrid" role="img" aria-label="GitHub contribution activity">
+                  ${fallbackCells}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="amb-divider"></div>
+      <div class="amb-marquee-wrapper">
+        <div class="amb-marquee-track">
+          ${marqueeSegment}${marqueeSegment}${marqueeSegment}${marqueeSegment}
+        </div>
+      </div>
+
+      <section id="about" class="amb-section amb-container">
+        <div class="amb-section-header" style="margin-bottom:2.5rem">
+          <p class="amb-section-label">— About</p>
+          <p class="amb-section-big-num">00</p>
+        </div>
+        <div class="amb-about-grid">
+          <h2 class="amb-about-headline">${aboutHeadline}</h2>
+          <p class="amb-about-body">${aboutBody}</p>
+        </div>
+      </section>
+
+      <div class="amb-divider"></div>
+
+      <section id="work" class="amb-section amb-container">
+        <div class="amb-section-header">
+          <div>
+            <p class="amb-section-label">— Selected Work</p>
+            <p class="amb-section-big-num">01</p>
+          </div>
+          ${ghUrl ? `<a href="${esc(ghUrl)}" target="_blank" rel="noreferrer" class="amb-btn-ghost" style="align-self:flex-end">All Projects →</a>` : ''}
+        </div>
+        <div class="amb-project-list">
+          ${projects.map((pr, idx) => {
+            const num = String(idx + 1).padStart(2, '0');
+            const pTitle = esc(pr.title || pr.name || `Project ${num}`);
+            const pDesc = esc(pr.desc || pr.description || 'Production software engineering project.');
+            const tags = (Array.isArray(pr.technologies) ? pr.technologies : (Array.isArray(pr.tags) ? pr.tags : [])).slice(0, 3);
+            const pYear = esc(pr.year || String(year));
+            const pUrl = safeUrl(pr.url || pr.repo, '');
+            const pDemo = safeUrl(pr.demoUrl || pr.demo, '');
+            const pImg = safeUrl(pr.imageUrl || pr.image, '');
+            const isOpen = idx === 0;
+            return `
+              <div class="amb-project-item">
+                <button type="button" class="amb-project-row" aria-expanded="${isOpen ? 'true' : 'false'}" data-amb-panel="amb-panel-${num}">
+                  <div class="amb-project-left">
+                    <span class="amb-project-num">${num}</span>
+                    <span class="amb-project-title">${pTitle}</span>
+                    <div class="amb-project-tags">
+                      ${tags.map(t => `<span class="amb-project-tag">${esc(t)}</span>`).join('')}
+                    </div>
+                  </div>
+                  <div class="amb-project-meta">
+                    <span class="amb-project-year">${pYear}</span>
+                    <span class="amb-project-toggle" aria-hidden="true"></span>
+                  </div>
+                </button>
+                <div id="amb-panel-${num}" class="amb-project-details" data-open="${isOpen ? 'true' : 'false'}">
+                  <div>
+                    <div class="amb-project-detail-inner${pImg ? '' : ' no-img'}">
+                      <div>
+                        <p class="amb-project-desc">${pDesc}</p>
+                        <div class="amb-project-links">
+                          ${pUrl ? `<a class="amb-project-link" href="${esc(pUrl)}" target="_blank" rel="noreferrer">Open project ↗</a>` : ''}
+                          ${pDemo ? `<a class="amb-project-link" href="${esc(pDemo)}" target="_blank" rel="noreferrer">Live demo ↗</a>` : ''}
+                        </div>
+                      </div>
+                      ${pImg ? `<figure class="amb-project-media"><img src="${esc(pImg)}" alt="${pTitle}" loading="lazy"></figure>` : ''}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <div class="amb-divider"></div>
+
+      <section id="services" class="amb-section amb-container">
+        <div class="amb-section-header" style="margin-bottom:2.5rem">
+          <div>
+            <p class="amb-section-label">— What I Build</p>
+            <p class="amb-section-big-num">02</p>
+          </div>
+        </div>
+        <div class="amb-services-grid">
+          ${services.map(sv => `
+            <div class="amb-service-card">
+              <span class="amb-service-icon" aria-hidden="true">${esc(sv.icon || '⚡')}</span>
+              <h3 class="amb-service-title">${esc(sv.title || sv.name || 'Engineering')}</h3>
+              <p class="amb-service-desc">${esc(sv.desc || sv.description || '')}</p>
+              <a href="#contact" class="amb-service-explore">Explore →</a>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <div class="amb-divider"></div>
+
+      <section id="experience" class="amb-section amb-container">
+        <div class="amb-section-header" style="margin-bottom:2.5rem">
+          <div>
+            <p class="amb-section-label">— Journey</p>
+            <p class="amb-section-big-num">03</p>
+          </div>
+        </div>
+        <div class="amb-divider"></div>
+        <table class="amb-exp-table">
+          <tbody>
+            ${experience.map(ex => {
+              const exStack = Array.isArray(ex.stack) ? ex.stack : (Array.isArray(ex.technologies) ? ex.technologies : []);
+              return `
+                <tr class="amb-exp-row">
+                  <td class="amb-exp-cell" style="width:20%"><span class="amb-exp-period">${esc(ex.year || ex.period || String(year))}</span></td>
+                  <td class="amb-exp-cell" style="width:48%">
+                    <p class="amb-exp-role">${esc(ex.role || ex.title || 'Engineer')}</p>
+                    <p class="amb-exp-company">${esc(ex.company || 'Independent')}${ex.location ? ` · ${esc(ex.location)}` : ''}</p>
+                    ${ex.desc ? `<p class="amb-exp-summary">${esc(ex.desc)}</p>` : ''}
+                  </td>
+                  <td class="amb-exp-cell" style="width:32%;text-align:right">
+                    <div class="amb-exp-stack">
+                      ${exStack.slice(0, 4).map(ch => `<span class="amb-exp-chip">${esc(ch)}</span>`).join('')}
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </section>
+
+      <div class="amb-divider"></div>
+
+      <section id="skills" class="amb-section amb-container">
+        <div class="amb-section-header" style="margin-bottom:2.5rem">
+          <p class="amb-section-label">— Skills</p>
+          <p class="amb-section-big-num">04</p>
+        </div>
+        <div class="amb-skills-grid">
+          ${skills.map((sk, i) => `
+            <div class="amb-skill-chip">
+              <span class="amb-skill-name">${esc(sk)}</span>
+              <span class="amb-skill-level">${i < 3 ? 'Core' : (i < 7 ? 'Working' : 'Exploring')}</span>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <div class="amb-divider"></div>
+
+      <section id="contact" class="amb-contact-section amb-container">
+        <span aria-hidden="true" class="amb-ambient-scan" style="margin:0 0 2.5rem auto;display:flex;opacity:0.72">
+          <span class="amb-ambient-scan-orbit"></span>
+          <span class="amb-ambient-scan-signal"></span>
+        </span>
+        <p class="amb-section-label" style="margin-bottom:2rem">— Let's Talk</p>
+        <h2 class="amb-contact-headline">
+          <span class="amb-contact-line">Let's Build</span>
+          <span class="amb-contact-line">Something</span>
+          <span class="amb-contact-line"><em>Intelligent.</em></span>
+        </h2>
+        ${email ? `<div><a href="mailto:${esc(email)}" class="amb-contact-email amb-contact-orbit">${esc(email)}</a></div>` : ''}
+        <div class="amb-contact-actions">
+          ${email ? `<a href="mailto:${esc(email)}" class="amb-btn-solid">Send a Message →</a>` : ''}
+          <a href="/resume" class="amb-btn-ghost">Download CV ↓</a>
+        </div>
+        <div class="amb-social-row">
+          ${ghUrl ? `<a href="${esc(ghUrl)}" target="_blank" rel="noreferrer" class="amb-social-link">GitHub ↗</a>` : ''}
+          ${liUrl ? `<a href="${esc(liUrl)}" target="_blank" rel="noreferrer" class="amb-social-link">LinkedIn ↗</a>` : ''}
+          ${igUrl ? `<a href="${esc(igUrl)}" target="_blank" rel="noreferrer" class="amb-social-link">Instagram ↗</a>` : ''}
+        </div>
+      </section>
+
+      <footer class="amb-footer">
+        <a href="#home" class="amb-footer-logo">${esc(monogram)}</a>
+        <p class="amb-footer-copy">${name} © ${year}</p>
+        <p class="amb-footer-copy"><a href="https://portfoolio.me/" target="_blank" rel="noopener">⚡ Made with Portfoolio — Portfolio Maker</a></p>
+      </footer>
+    </div>
+    <script>
+      (function(){
+        var cursor = document.getElementById('amb-cursor');
+        if (cursor) {
+          window.addEventListener('mousemove', function(e) {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+          }, { passive: true });
+          document.querySelectorAll('.amb-root a, .amb-root button, .amb-service-card').forEach(function(el) {
+            el.addEventListener('mouseenter', function() { cursor.classList.add('hovered'); });
+            el.addEventListener('mouseleave', function() { cursor.classList.remove('hovered'); });
+          });
+        }
+        document.querySelectorAll('.amb-project-row').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var panelId = btn.getAttribute('data-amb-panel');
+            var panel = panelId ? document.getElementById(panelId) : null;
+            var isOpen = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+            if (panel) panel.setAttribute('data-open', isOpen ? 'false' : 'true');
+          });
+        });
+        var mToggle = document.getElementById('ambMobileToggle');
+        var mMenu = document.getElementById('ambMobileMenu');
+        if (mToggle && mMenu) {
+          mToggle.addEventListener('click', function() {
+            var open = mMenu.classList.toggle('is-open');
+            mToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        }
+        var ghUser = ${JSON.stringify(ghUsername)};
+        if (ghUser) {
+          fetch('https://github-contributions-api.jogruber.de/v4/' + encodeURIComponent(ghUser) + '?y=last')
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(data) {
+              if (!data || !Array.isArray(data.contributions)) return;
+              var grid = document.getElementById('ambGhGrid');
+              if (!grid) return;
+              var recent = data.contributions.slice(-189);
+              grid.innerHTML = recent.map(function(d) {
+                return '<span class="amb-gh-cell" data-l="' + Number(d.level || 0) + '" title="' + d.date + ': ' + Number(d.count || 0) + '"></span>';
+              }).join('');
+            }).catch(function(){});
+        }
+      })();
+    </script>
+  </body></html>`;
+}
+
 function pageCloud(p) {
   const name = esc(p.name || 'Developer');
   const title = esc(p.title || 'Frontend Engineer');
@@ -8806,6 +9146,9 @@ function page(p, url) {
   }
   if (tpl === 'vibrant') {
     return pageVibrant(p);
+  }
+  if (tpl === 'amber') {
+    return pageAmber(p);
   }
 
   const reqTab = url ? (url.searchParams.get('tab') || url.searchParams.get('page')) : null;

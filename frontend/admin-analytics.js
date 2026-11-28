@@ -245,6 +245,7 @@
     vibrant: { name: 'Vibrant', emoji: '🌈', track: 'tech' },
     neon: { name: 'Neon', emoji: '💡', track: 'tech' },
     hacker: { name: 'Hacker', emoji: '👾', track: 'tech' },
+    amber: { name: 'Amber Editorial', emoji: '🟨', track: 'tech' },
     gallery: { name: 'Gallery', emoji: '🖼️', track: 'visual' },
     studio: { name: 'Studio', emoji: '☀️', track: 'visual' },
     noir: { name: 'Noir', emoji: '🌙', track: 'visual' },

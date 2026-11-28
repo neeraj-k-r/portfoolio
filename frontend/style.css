@@ -7110,3 +7110,88 @@ body.studio .theme-search-box .search-clear-btn,
   background: #4f46e5;
   transform: translateY(-1px);
 }
+
+
+/* ==========================================
+   AMBER EDITORIAL THEME PREVIEW & DRIBBBLE CARD
+   ========================================== */
+.lx-tp-amber {
+  background: #0C0C0C;
+  color: #FFFFFF;
+  height: 100%;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  font-family: 'Syne', 'Inter', sans-serif;
+}
+.lx-tp-amber-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 7px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding-bottom: 4px;
+}
+.lx-tp-amber-nav span:last-child { color: #F5A623; font-family: 'JetBrains Mono', monospace; }
+.lx-tp-amber-hero {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+  margin: 6px 0;
+}
+.lx-tp-amber-hero em { color: #F5A623; font-style: normal; }
+.lx-tp-amber-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.lx-tp-amber-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 6.5px;
+  padding: 3px 4px;
+  background: #141414;
+  border-left: 2px solid #F5A623;
+}
+.tpl-preview.amber {
+  background: linear-gradient(135deg, #0C0C0C 0%, #141414 70%, #2a1d06 100%);
+  border: 1px solid rgba(245,166,35,0.45);
+  color: #F5A623;
+}
+.lx-modal-body[data-theme="amber"] {
+  background: #0C0C0C;
+  color: #FFFFFF;
+  border-color: rgba(245,166,35,0.35);
+}
+.dribbble-shot-amber { background: #0C0C0C; color: #FFFFFF; }
+.shot-amber-body {
+  background: #0C0C0C;
+  color: #FFFFFF;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.amber-shot-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.amber-shot-title span { color: #F5A623; }
+.amber-shot-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7px;
+  padding: 3px 5px;
+  background: #141414;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.75);
+}
+.amber-shot-row b { color: #F5A623; }
