@@ -1958,6 +1958,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   <link rel="stylesheet" href="ui.css?v=20261030b">
   <link rel="stylesheet" href="templates.css?v=20261030b">
   <style>
+    html {
+      height: 100%;
+    }
     html, body {
       min-height: 100%;
       margin: 0;
@@ -1967,6 +1970,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       user-select: none !important;
       scrollbar-width: none;
     }
+    .reveal { opacity: 1 !important; transform: none !important; }
     ::-webkit-scrollbar { display: none; }
     nav .logo, header .pf-brand, .theme-switch, .floating-actions, .nav-links { pointer-events: none !important; }
   </style>
@@ -2343,6 +2347,9 @@ window.buildThemeLiveHtml = function(theme, profile) {
   <link rel="stylesheet" href="ui.css?v=20261110b">
   <link rel="stylesheet" href="templates.css?v=20261110b">
   <style>
+    html {
+      height: 100%;
+    }
     html, body {
       min-height: 100%;
       margin: 0;
@@ -2352,6 +2359,7 @@ window.buildThemeLiveHtml = function(theme, profile) {
       user-select: none !important;
       scrollbar-width: none;
     }
+    .reveal { opacity: 1 !important; transform: none !important; }
     ::-webkit-scrollbar { display: none; }
     nav .logo, header .pf-brand, .theme-switch, .floating-actions, .nav-links { pointer-events: none !important; }
   </style>
