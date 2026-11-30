@@ -2406,17 +2406,25 @@ syncLx();
 
 async function maybePromptTermsAcceptance(emailOrUser, profile) {
   const modal = $('termsConsentModal');
-  if (!modal) return;
+  if (!modal) {
+    maybePromptTrackOnboarding(emailOrUser, profile);
+    return;
+  }
   const key = 'portfoolio_terms_accepted_' + String((profile && profile.username) || emailOrUser || 'local').toLowerCase();
   if (profile && profile.terms_accepted === true) {
     try { localStorage.setItem(key, profile.terms_version || '2026-11-28'); } catch {}
+    maybePromptTrackOnboarding(emailOrUser, profile);
     return;
   }
   try {
-    if (localStorage.getItem(key)) return;
+    if (localStorage.getItem(key)) {
+      maybePromptTrackOnboarding(emailOrUser, profile);
+      return;
+    }
   } catch {}
   if (typeof cloudHasAcceptedTerms === 'function' && await cloudHasAcceptedTerms(profile)) {
     try { localStorage.setItem(key, '2026-11-28'); } catch {}
+    maybePromptTrackOnboarding(emailOrUser, profile);
     return;
   }
   if ($('termsModalCheck')) $('termsModalCheck').checked = false;
@@ -2444,6 +2452,7 @@ async function maybePromptTermsAcceptance(emailOrUser, profile) {
         modal.setAttribute('aria-hidden', 'true');
         modal.classList.remove('open');
         toast('✅ Terms of Service accepted');
+        maybePromptTrackOnboarding(emailOrUser, activeUserProfile || profile);
       } catch (err) {
         if ($('termsModalMsg')) $('termsModalMsg').textContent = 'Could not save right now, please try again.';
       } finally {
