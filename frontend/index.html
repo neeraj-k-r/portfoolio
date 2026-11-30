@@ -3386,6 +3386,25 @@ if ($('builderForm')) {
 
       prev.dataset.thumbed = '1';
     });
+
+    const edGrid = $('edTplGrid');
+    if (edGrid && !edGrid.dataset.rotated) {
+      edGrid.dataset.rotated = '1';
+      const rotateGroup = (dividerSel, trackVal) => {
+        const divider = edGrid.querySelector(dividerSel);
+        const cards = Array.from(edGrid.querySelectorAll(`.tpl-card[data-vtrack="${trackVal}"]`));
+        if (!divider || cards.length < 2) return;
+        const offset = 1 + Math.floor(Math.random() * (cards.length - 1));
+        const rotated = cards.slice(offset).concat(cards.slice(0, offset));
+        let anchor = divider;
+        rotated.forEach(card => {
+          anchor.insertAdjacentElement('afterend', card);
+          anchor = card;
+        });
+      };
+      rotateGroup('[data-divider="tech"]', 'tech');
+      rotateGroup('[data-divider="visual"]', 'visual');
+    }
   }
   paintThemeThumbs();
   document.querySelectorAll('#tplGrid .tpl-card').forEach(c => c.addEventListener('click', () => {
