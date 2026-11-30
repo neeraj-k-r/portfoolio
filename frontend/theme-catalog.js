@@ -1910,6 +1910,48 @@
     }
   }
 
+  const CURATED_DIVERSE_POOLS = {
+    tech: [
+      'amber', 'editor', 'console', 'nova', 'codeflow', 'minimal',
+      'github', 'monolith', 'darkpro', 'parchment', 'snowcard', 'assistant',
+      'magazine', 'clean', 'aurora', 'editorial', 'brutalist', 'ultracode'
+    ],
+    visual: [
+      'atelier', 'vogue', 'cinema', 'noir', 'gallery', 'studio',
+      'museum', 'arch', 'zine', 'zen', 'desire', 'lumina',
+      'bloom', 'motion', 'biennale', 'analog', 'mythos', 'mara', 'lo'
+    ]
+  };
+
+  function pickDiverseTheme(track, seed) {
+    const t = track === 'visual' ? 'visual' : 'tech';
+    const pool = CURATED_DIVERSE_POOLS[t].filter(id => !!CATALOG[id]);
+    if (!pool.length) return t === 'visual' ? 'atelier' : 'amber';
+    if (seed !== undefined && seed !== null && String(seed).length > 0) {
+      const str = String(seed);
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return pool[Math.abs(h) % pool.length];
+    }
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function getTrackThemeRecommendations(track, limit = 4, excludeId = '') {
+    const t = track === 'visual' ? 'visual' : 'tech';
+    const pool = CURATED_DIVERSE_POOLS[t].filter(id => id !== excludeId && !!CATALOG[id]);
+    const copy = pool.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy.slice(0, limit).map(id => CATALOG[id]);
+  }
+
   return {
     CATALOG,
     getTheme,
