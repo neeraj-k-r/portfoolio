@@ -2218,6 +2218,10 @@ if($('authGoBtn')) $('authGoBtn').addEventListener('click', async () => {
     } else {
       // Local session fallback
       localStorage.setItem('portfoolio_session_email', email);
+      if (currentAuthMode === 'signup') {
+        window.__needsTrackOnboarding = true;
+        try { localStorage.setItem('portfoolio_pending_track_onboarding', email.toLowerCase()); } catch {}
+      }
       let p = null;
       try {
         const all = JSON.parse(localStorage.getItem('portfoolio_users_v1') || '{}');
@@ -2485,7 +2489,8 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
     pendingEmail = localStorage.getItem('portfoolio_pending_track_onboarding') || '';
   } catch {}
 
-  const isPendingSignup = !!window.__needsTrackOnboarding || (pendingEmail && pendingEmail === String(emailOrUser || '').toLowerCase());
+  const isStarterProfile = !!(profile && profile.title === 'Creator & Developer');
+  const isPendingSignup = !!window.__needsTrackOnboarding || isStarterProfile || (pendingEmail && pendingEmail === String(emailOrUser || '').toLowerCase());
   if (!isPendingSignup || alreadyChosen) return;
 
   modal.style.display = 'flex';
@@ -2524,10 +2529,17 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
       }
       activeUserProfile = target;
       setupUserDashboardView(target);
+      if (typeof switchUserTab === 'function') {
+        switchUserTab(chosenTrack === 'visual' ? 'works' : 'info');
+      }
       if (typeof paintThemeThumbs === 'function') paintThemeThumbs();
       if (typeof cloudEnabled === 'function' && cloudEnabled() && editingCloudSession && target.username && typeof cloudSaveProfile === 'function') {
         try { await cloudSaveProfile(target); } catch {}
       }
+    } else {
+      const radio = document.querySelector(`input[name=intrack][value="${chosenTrack}"]`);
+      if (radio) radio.checked = true;
+      setupUserDashboardView(null);
     }
 
     modal.style.display = 'none';
