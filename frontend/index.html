@@ -3289,6 +3289,12 @@ if ($('builderForm')) {
 
       c.classList.add('dribbble-theme-card');
       prev.classList.add('dribbble-card-viewport');
+      const cardDesc = c.querySelector('.tpl-meta span')?.textContent || '';
+      const bestFor = meta.tagline || meta.description || cardDesc || name;
+      const tagsList = Array.isArray(meta.tags) ? meta.tags.join(', ') : '';
+      c.setAttribute('data-best-for', bestFor);
+      if (tagsList) c.setAttribute('data-vibe', tagsList);
+      c.setAttribute('aria-label', `Select ${name} theme (${bestFor}${tagsList ? ' — ' + tagsList : ''})`);
 
       const shotHtml = (window.PortfoolioThemeCatalog && typeof window.PortfoolioThemeCatalog.getThemeShotHtml === 'function')
         ? window.PortfoolioThemeCatalog.getThemeShotHtml(theme, meta)
