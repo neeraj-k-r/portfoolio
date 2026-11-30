@@ -2347,6 +2347,7 @@ function switchUserTab(tabName) {
     if (typeof paintTrackTabs === 'function' && activeUserProfile) paintTrackTabs(activeUserProfile);
     if (typeof paintThemeThumbs === 'function') paintThemeThumbs();
     if (typeof initThemeFilterPills === 'function') initThemeFilterPills();
+    if (typeof window.refreshStudioDiversityPicks === 'function') window.refreshStudioDiversityPicks();
   }
   if (tabName === 'resume' && typeof paintResumeTab === 'function') {
     paintResumeTab();
@@ -2724,6 +2725,7 @@ function setupUserDashboardView(profile) {
       });
     };
     renderThemeDiversityPicks();
+    window.refreshStudioDiversityPicks = renderThemeDiversityPicks;
 
     if ($('edRandomThemeBtn')) {
       $('edRandomThemeBtn').onclick = () => {
@@ -2737,6 +2739,7 @@ function setupUserDashboardView(profile) {
         const pick = candidates[Math.floor(Math.random() * candidates.length)];
         selectStudioThemeCard(pick);
         renderThemeDiversityPicks();
+    window.refreshStudioDiversityPicks = renderThemeDiversityPicks;
         toast(`🎲 Trying theme: ${pick}`);
       };
     }
