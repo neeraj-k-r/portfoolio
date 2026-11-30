@@ -3279,6 +3279,17 @@ if ($('builderForm')) {
       card.style.display = (track === 'all' || cardTrack === track) ? '' : 'none';
     });
   };
+  document.querySelectorAll('.lx-gallery .lx-theme-card').forEach(card => {
+    const id = (card.dataset.theme || '').toLowerCase();
+    const meta = window.PortfoolioThemeCatalog && typeof window.PortfoolioThemeCatalog.getTheme === 'function'
+      ? window.PortfoolioThemeCatalog.getTheme(id)
+      : null;
+    if (meta) {
+      const bestFor = meta.tagline || meta.description || meta.name;
+      card.setAttribute('data-best-for', bestFor);
+      card.setAttribute('aria-label', `Preview ${meta.name} theme (${bestFor})`);
+    }
+  });
   // Theme picker thumbnails: Dribbble showcase with real live theme iframes
   function paintThemeThumbs() {
     document.querySelectorAll('.tpl-card').forEach(c => {
