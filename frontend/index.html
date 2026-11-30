@@ -2716,8 +2716,16 @@ function setupUserDashboardView(profile) {
 
     const renderThemeDiversityPicks = () => {
       const picksEl = $('themeQuickPicks');
-      if (!picksEl || !window.PortfoolioThemeCatalog || typeof window.PortfoolioThemeCatalog.getTrackThemeRecommendations !== 'function') return;
+      const barCopy = document.querySelector('#themeDiversityBar .theme-diversity-copy');
       const currentTpl = (document.querySelector('#edTplGrid input[name=edtpl]:checked') || {}).value || profile.template || '';
+      if (barCopy) {
+        if (currentTpl === 'midnight') {
+          barCopy.innerHTML = '<strong>✨ You’re on the classic Midnight theme</strong><span>Stand out with a distinctive look — try one of these fresh picks or click Surprise Me.</span>';
+        } else {
+          barCopy.innerHTML = '<strong>✨ Stand out from the default</strong><span>Explore themes tailored to your style or let us pick a fresh look for you.</span>';
+        }
+      }
+      if (!picksEl || !window.PortfoolioThemeCatalog || typeof window.PortfoolioThemeCatalog.getTrackThemeRecommendations !== 'function') return;
       const recs = window.PortfoolioThemeCatalog.getTrackThemeRecommendations(visual ? 'visual' : 'tech', 4, currentTpl);
       picksEl.innerHTML = recs.map(t => `<button type="button" class="theme-quick-chip" data-quick-theme="${t.id}" title="${(t.description || t.name).replace(/"/g, '&quot;')}">${t.name}</button>`).join('');
       picksEl.querySelectorAll('[data-quick-theme]').forEach(btn => {
