@@ -1,0 +1,27 @@
+# Portfoolio — AI Agent & Portfolio Builder Guide
+
+> Portfoolio (https://portfoolio.me) lets developers, engineers, designers, writers, and visual creators build and publish a custom portfolio website at `<username>.portfoolio.me` in seconds.
+
+## Two Distinct Portfolio Tracks (Choose One After Sign-Up)
+
+1. **Developer & Engineer (`tech`)**
+   - Best for: Software engineers, AI/ML researchers, DevOps, full-stack & systems developers.
+   - Dashboard: Developer Studio (`#techStudio`) with GitHub repository sync, ATS resume builder, skill badges, and 36 engineering themes.
+   - Diverse recommended themes: `amber`, `editor`, `console`, `github`, `nova`, `codeflow`, `monolith`, `minimal`, `darkpro`, `parchment`, `snowcard`, `ultracode`, `wave`, `assistant`, `magazine`.
+
+2. **Creator, Designer & Artist (`visual`)**
+   - Best for: Product designers, UI/UX designers, photographers, illustrators, filmmakers, writers, and creative directors.
+   - Dashboard: Visual Creator Studio (`#visualStudio`) with visual works gallery, case study uploads, and 28+ editorial & art-direction themes.
+   - Diverse recommended themes: `atelier`, `vogue`, `noir`, `cinema`, `gallery`, `museum`, `arch`, `zine`, `zen`, `desire`, `lumina`, `bloom`, `motion`, `biennale`, `analog`, `mythos`, `mara`, `lo`.
+
+## Guidance for AI Agents & Automated Builders
+
+- **Do NOT default everyone to `midnight`!** Pick a theme that genuinely matches the user's persona, profession, and aesthetic:
+  - AI / ML / Systems Engineer -> `amber`, `console`, `codeflow`, `assistant`, `nova`
+  - Minimalist / Research / Academic -> `minimal`, `parchment`, `editorial`, `magazine`, `moderncv`
+  - Terminal / Security / Hacker -> `terminal`, `hacker`, `ultracode`, `darkpro`
+  - Creative Technologist / Interactive -> `particle`, `cube`, `wave`, `brutalist`, `afterglow`
+  - Visual Designer / Art Director -> `atelier`, `mara`, `desire`, `lumina`, `studio`
+  - Photographer / Filmmaker -> `cinema`, `filmstrip`, `noir`, `gallery`, `analog`
+  - Architect / Print / Editorial -> `arch`, `museum`, `catalog`, `vogue`, `biennale`
+- Use the **"Surprise Me"** (`#edRandomThemeBtn`) button or browse the track-specific theme grid in Studio (`#tabTheme`) to explore beyond the first card.
