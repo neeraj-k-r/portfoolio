@@ -2698,6 +2698,49 @@ function setupUserDashboardView(profile) {
     previewTemplate(profile.template);
     if (typeof paintThemeThumbs === 'function') paintThemeThumbs();
 
+    const selectStudioThemeCard = (themeId) => {
+      if (!themeId) return;
+      const targetInput = document.querySelector(`#edTplGrid .tpl-card input[value="${themeId}"]`);
+      const targetCard = targetInput ? targetInput.closest('.tpl-card') : null;
+      if (!targetCard) return;
+      document.querySelectorAll('#edTplGrid .tpl-card').forEach(x => x.classList.remove('selected'));
+      targetCard.classList.add('selected');
+      targetInput.checked = true;
+      previewTemplate(themeId);
+      const metaName = targetCard.querySelector('.tpl-meta b')?.textContent || themeId;
+      const status = $('edThemeStatus');
+      if (status) status.innerHTML = `Selected: <b>${metaName}</b> (hit Save theme to publish)`;
+      if (targetCard.scrollIntoView) targetCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+
+    const renderThemeDiversityPicks = () => {
+      const picksEl = $('themeQuickPicks');
+      if (!picksEl || !window.PortfoolioThemeCatalog || typeof window.PortfoolioThemeCatalog.getTrackThemeRecommendations !== 'function') return;
+      const currentTpl = (document.querySelector('#edTplGrid input[name=edtpl]:checked') || {}).value || profile.template || '';
+      const recs = window.PortfoolioThemeCatalog.getTrackThemeRecommendations(visual ? 'visual' : 'tech', 4, currentTpl);
+      picksEl.innerHTML = recs.map(t => `<button type="button" class="theme-quick-chip" data-quick-theme="${t.id}" title="${(t.description || t.name).replace(/"/g, '&quot;')}">${t.name}</button>`).join('');
+      picksEl.querySelectorAll('[data-quick-theme]').forEach(btn => {
+        btn.onclick = () => selectStudioThemeCard(btn.getAttribute('data-quick-theme'));
+      });
+    };
+    renderThemeDiversityPicks();
+
+    if ($('edRandomThemeBtn')) {
+      $('edRandomThemeBtn').onclick = () => {
+        const trackKey = visual ? 'visual' : 'tech';
+        const currentTpl = (document.querySelector('#edTplGrid input[name=edtpl]:checked') || {}).value || '';
+        const candidates = Array.from(document.querySelectorAll('#edTplGrid .tpl-card'))
+          .filter(c => (c.getAttribute('data-vtrack') || 'tech') === trackKey)
+          .map(c => c.querySelector('input')?.value)
+          .filter(v => v && v !== currentTpl);
+        if (!candidates.length) return;
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        selectStudioThemeCard(pick);
+        renderThemeDiversityPicks();
+        toast(`🎲 Trying theme: ${pick}`);
+      };
+    }
+
     try {
       paintUserProjects(profile);
       paintServicesTab(profile);
