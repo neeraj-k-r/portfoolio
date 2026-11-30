@@ -1962,6 +1962,8 @@
     toggleLikeTheme,
     isThemeLiked,
     getThemeShotHtml,
+    pickDiverseTheme,
+    getTrackThemeRecommendations,
     version: '1.0.0'
   };
 
