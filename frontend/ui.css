@@ -3419,3 +3419,64 @@ body.visual-user #edTplGrid .theme-grid-divider.visual-divider {
     grid-template-columns: 1fr;
   }
 }
+
+/* Theme Diversity Bar & Quick Picks in Studio */
+.theme-diversity-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  margin: 0 0 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(236, 72, 153, 0.08));
+  border: 1px solid rgba(129, 140, 248, 0.25);
+}
+.theme-diversity-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.theme-diversity-copy strong {
+  font-size: 13.5px;
+  color: #f8fafc;
+}
+.theme-diversity-copy span {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.theme-diversity-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.theme-quick-picks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.theme-quick-chip {
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.65);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.theme-quick-chip:hover {
+  border-color: #818cf8;
+  color: #ffffff;
+  background: rgba(79, 70, 229, 0.28);
+}
+.theme-random-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
