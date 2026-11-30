@@ -2453,6 +2453,75 @@ async function maybePromptTermsAcceptance(emailOrUser, profile) {
   }
 }
 
+function maybePromptTrackOnboarding(emailOrUser, profile) {
+  const modal = $('trackOnboardingModal');
+  if (!modal) return;
+  const userKey = String((profile && profile.username) || emailOrUser || 'local').toLowerCase();
+  const chosenKey = 'portfoolio_track_chosen_' + userKey;
+  let alreadyChosen = false;
+  let pendingEmail = '';
+  try {
+    alreadyChosen = !!localStorage.getItem(chosenKey);
+    pendingEmail = localStorage.getItem('portfoolio_pending_track_onboarding') || '';
+  } catch {}
+
+  const isPendingSignup = !!window.__needsTrackOnboarding || (pendingEmail && pendingEmail === String(emailOrUser || '').toLowerCase());
+  if (!isPendingSignup || alreadyChosen) return;
+
+  modal.style.display = 'flex';
+  modal.setAttribute('aria-hidden', 'false');
+  modal.classList.add('open');
+
+  const selectTrack = async (chosenTrack) => {
+    const techBtn = $('onboardChooseTech');
+    const visBtn = $('onboardChooseVisual');
+    if (techBtn) techBtn.disabled = true;
+    if (visBtn) visBtn.disabled = true;
+
+    window.__needsTrackOnboarding = false;
+    try {
+      localStorage.removeItem('portfoolio_pending_track_onboarding');
+      localStorage.setItem(chosenKey, chosenTrack);
+      localStorage.setItem('portfoolio_track', chosenTrack);
+    } catch {}
+
+    const target = activeUserProfile || profile;
+    if (target) {
+      target.track = chosenTrack;
+      const fallbackTech = ['amber', 'editor', 'console', 'nova', 'codeflow', 'minimal', 'github', 'monolith'];
+      const fallbackVis = ['atelier', 'vogue', 'cinema', 'noir', 'gallery', 'studio', 'museum', 'desire'];
+      const diverseTpl = (window.PortfoolioThemeCatalog && typeof window.PortfoolioThemeCatalog.pickDiverseTheme === 'function')
+        ? window.PortfoolioThemeCatalog.pickDiverseTheme(chosenTrack, (target.username || userKey) + '-' + Date.now())
+        : (chosenTrack === 'visual'
+          ? fallbackVis[Math.floor(Math.random() * fallbackVis.length)]
+          : fallbackTech[Math.floor(Math.random() * fallbackTech.length)]);
+
+      if (chosenTrack === 'visual' || !target.template || target.template === 'midnight') {
+        target.template = diverseTpl;
+      }
+      if (target.title === 'Creator & Developer') {
+        target.title = chosenTrack === 'visual' ? 'Designer & Creative Director' : 'Software Engineer & Builder';
+      }
+      activeUserProfile = target;
+      setupUserDashboardView(target);
+      if (typeof paintThemeThumbs === 'function') paintThemeThumbs();
+      if (typeof cloudEnabled === 'function' && cloudEnabled() && editingCloudSession && target.username && typeof cloudSaveProfile === 'function') {
+        try { await cloudSaveProfile(target); } catch {}
+      }
+    }
+
+    modal.style.display = 'none';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.classList.remove('open');
+    if (techBtn) techBtn.disabled = false;
+    if (visBtn) visBtn.disabled = false;
+    toast(chosenTrack === 'visual' ? '🎨 Welcome to Creator Studio!' : '💻 Welcome to Developer Studio!');
+  };
+
+  if ($('onboardChooseTech')) $('onboardChooseTech').onclick = () => selectTrack('tech');
+  if ($('onboardChooseVisual')) $('onboardChooseVisual').onclick = () => selectTrack('visual');
+}
+
 function setupUserDashboardView(profile) {
   const wizard = $('subdomainWizardCard'), techSt = $('techStudio'), visSt = $('visualStudio');
   const headerName = $('userHeaderName'), statusPill = $('userStatusPill');
