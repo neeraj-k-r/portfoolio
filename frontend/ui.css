@@ -3307,3 +3307,115 @@ body.visual-user #edTplGrid .theme-grid-divider.tech-divider,
 body.visual-user #edTplGrid .theme-grid-divider.visual-divider {
   display: none !important;
 }
+
+/* Post-Signup Track Onboarding Modal (Developer vs Creator) */
+.track-onboarding-panel {
+  max-width: 720px;
+  width: 94%;
+  padding: 30px 28px 24px;
+  border-radius: 22px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 28px 70px rgba(2, 6, 23, 0.65);
+  text-align: left;
+}
+.track-onboarding-head {
+  margin-bottom: 20px;
+}
+.track-onboarding-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.18);
+  color: #a5b4fc;
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  margin-bottom: 10px;
+}
+.track-onboarding-head h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.track-onboarding-head p {
+  margin: 0;
+  font-size: 14px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+.track-onboarding-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.track-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(30, 41, 59, 0.65);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.track-choice-card:hover,
+.track-choice-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: #6366f1;
+  background: rgba(49, 46, 129, 0.35);
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.24);
+  outline: none;
+}
+.track-choice-card[data-track-choice="visual"]:hover,
+.track-choice-card[data-track-choice="visual"]:focus-visible {
+  border-color: #ec4899;
+  background: rgba(131, 24, 67, 0.28);
+  box-shadow: 0 12px 28px rgba(236, 72, 153, 0.22);
+}
+.track-choice-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+.track-choice-body strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+.track-choice-body p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+.track-choice-cta {
+  font-size: 13px;
+  font-weight: 700;
+  color: #818cf8;
+}
+.track-choice-card[data-track-choice="visual"] .track-choice-cta {
+  color: #f472b6;
+}
+.track-onboarding-note {
+  margin: 16px 0 0;
+  font-size: 12.5px;
+  color: #94a3b8;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .track-onboarding-grid {
+    grid-template-columns: 1fr;
+  }
+}
