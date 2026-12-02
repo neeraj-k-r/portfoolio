@@ -2623,6 +2623,9 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
         switchUserTab(chosenTrack === 'visual' ? 'works' : 'info');
       }
       if (typeof paintThemeThumbs === 'function') paintThemeThumbs();
+      if ($('edThemeStatus') && target.template) {
+        $('edThemeStatus').innerHTML = `Active theme: <b>${target.template}</b>`;
+      }
       if (typeof cloudEnabled === 'function' && cloudEnabled() && editingCloudSession && target.username && typeof cloudSaveProfile === 'function') {
         try { await cloudSaveProfile(target); } catch {}
       }
@@ -2637,7 +2640,8 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
     modal.classList.remove('open');
     if (techBtn) techBtn.disabled = false;
     if (visBtn) visBtn.disabled = false;
-    toast(chosenTrack === 'visual' ? '🎨 Welcome to Creator Studio!' : '💻 Welcome to Developer Studio!');
+    const finalTpl = target && target.template ? ` (${target.template} theme)` : '';
+    toast(chosenTrack === 'visual' ? `🎨 Welcome to Creator Studio${finalTpl}!` : `💻 Welcome to Developer Studio${finalTpl}!`);
   };
 
   if ($('onboardChooseTech')) $('onboardChooseTech').onclick = () => openVibeStep('tech');
