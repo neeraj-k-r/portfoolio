@@ -2517,7 +2517,31 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
   modal.setAttribute('aria-hidden', 'false');
   modal.classList.add('open');
 
-  const selectTrack = async (chosenTrack) => {
+  const step1 = $('trackOnboardingStep1');
+  const step2 = $('trackOnboardingStep2');
+  if (step1) step1.style.display = '';
+  if (step2) step2.style.display = 'none';
+
+  let selectedTrack = 'tech';
+  let vibePage = 0;
+
+  const openVibeStep = (chosenTrack) => {
+    selectedTrack = chosenTrack === 'visual' ? 'visual' : 'tech';
+    vibePage = 0;
+    if (step1) step1.style.display = 'none';
+    if (step2) step2.style.display = '';
+    const titleEl = $('onboardStep2Title');
+    if (titleEl) {
+      titleEl.textContent = selectedTrack === 'visual'
+        ? 'Pick your Creator & Designer vibe'
+        : 'Pick your Developer & Engineer vibe';
+    }
+    if (typeof renderOnboardingVibeCards === 'function') {
+      renderOnboardingVibeCards(selectedTrack, vibePage);
+    }
+  };
+
+  const selectTrack = async (chosenTrack, chosenTheme = '') => {
     const techBtn = $('onboardChooseTech');
     const visBtn = $('onboardChooseVisual');
     if (techBtn) techBtn.disabled = true;
@@ -2570,8 +2594,8 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
     toast(chosenTrack === 'visual' ? '🎨 Welcome to Creator Studio!' : '💻 Welcome to Developer Studio!');
   };
 
-  if ($('onboardChooseTech')) $('onboardChooseTech').onclick = () => selectTrack('tech');
-  if ($('onboardChooseVisual')) $('onboardChooseVisual').onclick = () => selectTrack('visual');
+  if ($('onboardChooseTech')) $('onboardChooseTech').onclick = () => openVibeStep('tech');
+  if ($('onboardChooseVisual')) $('onboardChooseVisual').onclick = () => openVibeStep('visual');
 }
 
 function setupUserDashboardView(profile) {
