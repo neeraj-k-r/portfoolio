@@ -3480,3 +3480,40 @@ body.visual-user #edTplGrid .theme-grid-divider.visual-divider {
   gap: 6px;
   white-space: nowrap;
 }
+
+/* Onboarding Step 2 Navigation & Pills */
+.track-onboarding-toprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.track-onboarding-toprow .track-onboarding-badge {
+  margin-bottom: 0;
+}
+.track-onboarding-step-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.onboard-back-btn {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.onboard-back-btn:hover {
+  color: #ffffff;
+  border-color: #818cf8;
+  background: rgba(79, 70, 229, 0.2);
+}
