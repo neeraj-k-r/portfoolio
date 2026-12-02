@@ -2640,6 +2640,12 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
 
   if ($('onboardChooseTech')) $('onboardChooseTech').onclick = () => openVibeStep('tech');
   if ($('onboardChooseVisual')) $('onboardChooseVisual').onclick = () => openVibeStep('visual');
+  if ($('onboardBackBtn')) {
+    $('onboardBackBtn').onclick = () => {
+      if (step2) step2.style.display = 'none';
+      if (step1) step1.style.display = '';
+    };
+  }
 }
 
 function setupUserDashboardView(profile) {
