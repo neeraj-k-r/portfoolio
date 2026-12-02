@@ -2609,7 +2609,9 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
           ? fallbackVis[Math.floor(Math.random() * fallbackVis.length)]
           : fallbackTech[Math.floor(Math.random() * fallbackTech.length)]);
 
-      if (chosenTrack === 'visual' || !target.template || target.template === 'midnight') {
+      if (chosenTheme) {
+        target.template = chosenTheme;
+      } else if (chosenTrack === 'visual' || !target.template || target.template === 'midnight') {
         target.template = diverseTpl;
       }
       if (target.title === 'Creator & Developer') {
