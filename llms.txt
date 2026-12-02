@@ -2,6 +2,14 @@
 
 > Portfoolio (https://portfoolio.me) lets developers, engineers, designers, writers, and visual creators build and publish a custom portfolio website at `<username>.portfoolio.me` in seconds.
 
+## Two-Step Post-Signup Onboarding
+
+1. **Step 1 — Choose Your Track**:
+   - **Developer & Engineer (`tech`)**: GitHub repo sync, ATS resume builder, skill badges, and 35+ engineering themes.
+   - **Creator, Designer & Artist (`visual`)**: Visual works gallery, case studies, and 28+ editorial & art-direction themes.
+2. **Step 2 — Instant Vibe & Theme Picker**:
+   - Presents 4 curated theme cards tailored to your chosen track (e.g. `terminal`, `amber`, `minimal`, `nova` for developers; `atelier`, `cinema`, `vogue`, `noir` for creators), plus **"Show 4 More Vibes"** (`#onboardShuffleVibesBtn`) to cycle through additional styles.
+
 ## Two Distinct Portfolio Tracks (Choose One After Sign-Up)
 
 1. **Developer & Engineer (`tech`)**
