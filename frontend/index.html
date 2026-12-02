@@ -2654,6 +2654,9 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
       renderOnboardingVibeCards(selectedTrack, vibePage);
     };
   }
+  if ($('onboardSkipThemeBtn')) {
+    $('onboardSkipThemeBtn').onclick = () => selectTrack(selectedTrack, '');
+  }
 }
 
 function setupUserDashboardView(profile) {
