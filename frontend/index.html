@@ -2525,6 +2525,50 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
   let selectedTrack = 'tech';
   let vibePage = 0;
 
+  const renderOnboardingVibeCards = (chosenTrack, page = 0) => {
+    const grid = $('onboardVibeGrid');
+    if (!grid) return;
+    const cat = window.PortfoolioThemeCatalog;
+    const themes = (cat && typeof cat.getOnboardingVibeThemes === 'function')
+      ? cat.getOnboardingVibeThemes(chosenTrack, page)
+      : (chosenTrack === 'visual'
+        ? [
+            { id: 'atelier', name: 'Atelier', vibeLabel: 'Haute Couture', description: 'Minimal editorial couture' },
+            { id: 'cinema', name: 'Cinema', vibeLabel: 'Widescreen Film', description: '2.39:1 widescreen stills' },
+            { id: 'vogue', name: 'Vogue', vibeLabel: 'Editorial Print', description: 'High-fashion Didot print' },
+            { id: 'noir', name: 'Noir', vibeLabel: 'Dark Full-Bleed', description: 'Dark full-bleed gallery' }
+          ]
+        : [
+            { id: 'terminal', name: 'Terminal', vibeLabel: 'Hacker Mono', description: 'Hacker green monospace' },
+            { id: 'amber', name: 'Amber Editorial', vibeLabel: 'Amber Editorial', description: 'Dark obsidian & amber' },
+            { id: 'minimal', name: 'Minimal', vibeLabel: 'Clean ATS', description: 'Light clean Swiss grid' },
+            { id: 'nova', name: 'Nova', vibeLabel: 'Cosmic Teal', description: 'Teal & navy particles' }
+          ]);
+
+    grid.innerHTML = themes.map(t => {
+      const shotHtml = (cat && typeof cat.getThemeShotHtml === 'function')
+        ? cat.getThemeShotHtml(t.id, t)
+        : '';
+      const desc = (t.tagline || t.description || t.name).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const vibe = (t.vibeLabel || t.badge || 'Curated').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `<button type="button" class="onboard-vibe-card" data-vibe-theme="${t.id}" role="listitem" aria-label="Start with ${t.name} theme (${vibe}: ${desc})">
+        <div class="onboard-vibe-preview">
+          <span class="onboard-vibe-badge">${vibe}</span>
+          <div class="dribbble-shot-canvas dribbble-shot-${t.id}">${shotHtml}</div>
+        </div>
+        <div class="onboard-vibe-meta">
+          <strong>${t.name}</strong>
+          <span>${desc}</span>
+          <span class="onboard-vibe-cta">Use ${t.name} →</span>
+        </div>
+      </button>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-vibe-theme]').forEach(card => {
+      card.onclick = () => selectTrack(chosenTrack, card.getAttribute('data-vibe-theme'));
+    });
+  };
+
   const openVibeStep = (chosenTrack) => {
     selectedTrack = chosenTrack === 'visual' ? 'visual' : 'tech';
     vibePage = 0;
