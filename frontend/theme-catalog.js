@@ -1991,6 +1991,7 @@
     const slice = presets.slice(idx * 4, idx * 4 + 4);
     return slice.map(item => ({
       ...CATALOG[item.id],
+      name: CATALOG[item.id].title || CATALOG[item.id].name || item.id,
       vibeLabel: item.vibeLabel
     }));
   }
