@@ -48,3 +48,31 @@ test('index.html includes post-signup track onboarding modal and theme diversity
   assert.match(html, /id="edRandomThemeBtn"/);
   assert.match(html, /rel="alternate" type="text\/plain" href="\/llms\.txt"/);
 });
+
+
+test('getOnboardingVibeThemes returns curated 4-theme vibe pages per track', () => {
+  const catalog = require(path.join(__dirname, 'theme-catalog.js'));
+  assert.equal(typeof catalog.getOnboardingVibeThemes, 'function');
+
+  const techPage0 = catalog.getOnboardingVibeThemes('tech', 0);
+  const techPage1 = catalog.getOnboardingVibeThemes('tech', 1);
+  assert.equal(techPage0.length, 4);
+  assert.deepEqual(techPage0.map(t => t.id), ['terminal', 'amber', 'minimal', 'nova']);
+  assert.equal(techPage1.length, 4);
+  assert.notDeepEqual(techPage1.map(t => t.id), techPage0.map(t => t.id));
+  assert.ok(techPage0.every(t => t.vibeLabel && t.name));
+
+  const visPage0 = catalog.getOnboardingVibeThemes('visual', 0);
+  assert.equal(visPage0.length, 4);
+  assert.deepEqual(visPage0.map(t => t.id), ['atelier', 'cinema', 'vogue', 'noir']);
+});
+
+test('index.html includes Step 2 instant vibe theme picker UI', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert.match(html, /id="trackOnboardingStep1"/);
+  assert.match(html, /id="trackOnboardingStep2"/);
+  assert.match(html, /id="onboardVibeGrid"/);
+  assert.match(html, /id="onboardBackBtn"/);
+  assert.match(html, /id="onboardShuffleVibesBtn"/);
+  assert.match(html, /id="onboardSkipThemeBtn"/);
+});
