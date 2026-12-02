@@ -927,30 +927,35 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
 <div class="lx-modal" id="trackOnboardingModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="trackOnboardingTitle" style="z-index:9998">
   <div class="lx-modal-backdrop" style="background:rgba(10,12,18,0.78);backdrop-filter:blur(10px)"></div>
   <div class="lx-modal-panel track-onboarding-panel" role="document">
-    <div class="track-onboarding-head">
-      <span class="track-onboarding-badge">✨ Choose Your Studio</span>
-      <h3 id="trackOnboardingTitle">What kind of portfolio are you building?</h3>
-      <p>Select the workspace tailored to your craft. You will jump straight into its dashboard with a fresh starter theme.</p>
-    </div>
-    <div class="track-onboarding-grid">
-      <button type="button" class="track-choice-card" id="onboardChooseTech" data-track-choice="tech" aria-label="Choose Developer and Engineer track">
-        <div class="track-choice-icon">💻</div>
-        <div class="track-choice-body">
-          <strong>Developer &amp; Engineer</strong>
-          <p>Built for software engineers, AI builders, &amp; technical founders. Showcase GitHub repos, live terminals, ATS resume, and 35+ code-first themes.</p>
-          <span class="track-choice-cta">Enter Developer Studio →</span>
+    <div id="trackOnboardingStep1">
+      <div class="track-onboarding-head">
+        <div class="track-onboarding-toprow">
+          <span class="track-onboarding-badge">✨ Choose Your Studio</span>
+          <span class="track-onboarding-step-pill">Step 1 of 2</span>
         </div>
-      </button>
-      <button type="button" class="track-choice-card" id="onboardChooseVisual" data-track-choice="visual" aria-label="Choose Creator, Designer and Artist track">
-        <div class="track-choice-icon">🎨</div>
-        <div class="track-choice-body">
-          <strong>Creator, Designer &amp; Artist</strong>
-          <p>Built for designers, writers, photographers, &amp; visual storytellers. Showcase editorial layouts, art galleries, case studies, and 28+ aesthetic themes.</p>
-          <span class="track-choice-cta">Enter Creator Studio →</span>
-        </div>
-      </button>
+        <h3 id="trackOnboardingTitle">What kind of portfolio are you building?</h3>
+        <p>Select your track first — next you'll pick a curated vibe &amp; theme for your site.</p>
+      </div>
+      <div class="track-onboarding-grid">
+        <button type="button" class="track-choice-card" id="onboardChooseTech" data-track-choice="tech" aria-label="Choose Developer and Engineer track">
+          <div class="track-choice-icon">💻</div>
+          <div class="track-choice-body">
+            <strong>Developer &amp; Engineer</strong>
+            <p>Built for software engineers, AI builders, &amp; technical founders. Showcase GitHub repos, live terminals, ATS resume, and 35+ code-first themes.</p>
+            <span class="track-choice-cta">Pick a Developer Vibe →</span>
+          </div>
+        </button>
+        <button type="button" class="track-choice-card" id="onboardChooseVisual" data-track-choice="visual" aria-label="Choose Creator, Designer and Artist track">
+          <div class="track-choice-icon">🎨</div>
+          <div class="track-choice-body">
+            <strong>Creator, Designer &amp; Artist</strong>
+            <p>Built for designers, writers, photographers, &amp; visual storytellers. Showcase editorial layouts, art galleries, case studies, and 28+ aesthetic themes.</p>
+            <span class="track-choice-cta">Pick a Creator Vibe →</span>
+          </div>
+        </button>
+      </div>
+      <p id="trackOnboardingMsg" class="track-onboarding-note">You can switch tracks or explore all 60+ themes anytime inside your Studio.</p>
     </div>
-    <p id="trackOnboardingMsg" class="track-onboarding-note">You can switch tracks or explore all 60+ themes anytime inside your Studio.</p>
   </div>
 </div>
 
