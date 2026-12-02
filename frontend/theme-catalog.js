@@ -2007,6 +2007,7 @@
     getThemeShotHtml,
     pickDiverseTheme,
     getTrackThemeRecommendations,
+    getOnboardingVibeThemes,
     version: '1.0.0'
   };
 
