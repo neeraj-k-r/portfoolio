@@ -956,6 +956,21 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
       </div>
       <p id="trackOnboardingMsg" class="track-onboarding-note">You can switch tracks or explore all 60+ themes anytime inside your Studio.</p>
     </div>
+    <div id="trackOnboardingStep2" style="display:none">
+      <div class="track-onboarding-head">
+        <div class="track-onboarding-toprow">
+          <button type="button" class="onboard-back-btn" id="onboardBackBtn" aria-label="Back to track selection">← Change Track</button>
+          <span class="track-onboarding-step-pill">Step 2 of 2</span>
+        </div>
+        <h3 id="onboardStep2Title">Pick your starting vibe</h3>
+        <p id="onboardStep2Sub">Choose one of these curated styles — you can customize or switch among 60+ themes anytime.</p>
+      </div>
+      <div class="onboard-vibe-grid" id="onboardVibeGrid" role="list" aria-label="Curated onboarding themes"></div>
+      <div class="onboard-vibe-footer">
+        <button type="button" class="btn btn-ghost btn-sm" id="onboardShuffleVibesBtn" aria-label="Show 4 more themes"><i class="fa-solid fa-shuffle"></i> Show 4 More Vibes</button>
+        <button type="button" class="onboard-skip-btn" id="onboardSkipThemeBtn">Auto-pick a fresh theme for me →</button>
+      </div>
+    </div>
   </div>
 </div>
 
