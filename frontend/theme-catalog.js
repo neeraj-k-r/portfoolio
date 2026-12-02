@@ -1952,6 +1952,49 @@
     return copy.slice(0, limit).map(id => CATALOG[id]);
   }
 
+  const ONBOARDING_VIBE_PRESETS = {
+    tech: [
+      { id: 'terminal', vibeLabel: 'Hacker Mono' },
+      { id: 'amber', vibeLabel: 'Amber Editorial' },
+      { id: 'minimal', vibeLabel: 'Clean ATS' },
+      { id: 'nova', vibeLabel: 'Cosmic Teal' },
+      { id: 'editor', vibeLabel: 'VS Code IDE' },
+      { id: 'console', vibeLabel: 'Dev Shell' },
+      { id: 'codeflow', vibeLabel: 'Systems Lab' },
+      { id: 'monolith', vibeLabel: 'Swiss Brutal' },
+      { id: 'github', vibeLabel: 'Octocat Dark' },
+      { id: 'parchment', vibeLabel: 'Serif Scroll' },
+      { id: 'assistant', vibeLabel: 'AI Chat' },
+      { id: 'darkpro', vibeLabel: 'Vercel Gold' }
+    ],
+    visual: [
+      { id: 'atelier', vibeLabel: 'Haute Couture' },
+      { id: 'cinema', vibeLabel: 'Widescreen Film' },
+      { id: 'vogue', vibeLabel: 'Editorial Print' },
+      { id: 'noir', vibeLabel: 'Dark Full-Bleed' },
+      { id: 'gallery', vibeLabel: 'Masonry Wall' },
+      { id: 'desire', vibeLabel: 'Vibrant Studio' },
+      { id: 'lumina', vibeLabel: 'Prism Glass' },
+      { id: 'arch', vibeLabel: 'Drafting Plates' },
+      { id: 'museum', vibeLabel: 'Curated Frames' },
+      { id: 'zine', vibeLabel: 'Indie Risograph' },
+      { id: 'analog', vibeLabel: 'Vintage Desk' },
+      { id: 'mara', vibeLabel: 'Art Direction' }
+    ]
+  };
+
+  function getOnboardingVibeThemes(track, page = 0) {
+    const t = track === 'visual' ? 'visual' : 'tech';
+    const presets = ONBOARDING_VIBE_PRESETS[t].filter(item => !!CATALOG[item.id]);
+    const pageCount = Math.max(1, Math.ceil(presets.length / 4));
+    const idx = ((Number(page) || 0) % pageCount + pageCount) % pageCount;
+    const slice = presets.slice(idx * 4, idx * 4 + 4);
+    return slice.map(item => ({
+      ...CATALOG[item.id],
+      vibeLabel: item.vibeLabel
+    }));
+  }
+
   return {
     CATALOG,
     getTheme,
