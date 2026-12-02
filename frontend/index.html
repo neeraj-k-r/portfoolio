@@ -2646,6 +2646,12 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
       if (step1) step1.style.display = '';
     };
   }
+  if ($('onboardShuffleVibesBtn')) {
+    $('onboardShuffleVibesBtn').onclick = () => {
+      vibePage += 1;
+      renderOnboardingVibeCards(selectedTrack, vibePage);
+    };
+  }
 }
 
 function setupUserDashboardView(profile) {
