@@ -974,6 +974,27 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
   </div>
 </div>
 
+<!-- Delete Account Confirmation Modal (Password Required) -->
+<div class="lx-modal" id="deleteAccountModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="deleteAccountTitle" style="z-index:9999">
+  <div class="lx-modal-backdrop" id="deleteAccountBackdrop" style="background:rgba(10,12,18,0.82);backdrop-filter:blur(8px)"></div>
+  <div class="lx-modal-panel delete-account-panel" role="document">
+    <div class="delete-account-head">
+      <span class="delete-account-badge"><i class="fa-solid fa-triangle-exclamation"></i> Permanent Action</span>
+      <h3 id="deleteAccountTitle">Delete your Portfoolio account?</h3>
+      <p>This will permanently remove your account, release your <strong id="deleteAccountSubdomain">*.portfoolio.me</strong> subdomain, and delete all saved projects, works, and uploaded files. This cannot be undone.</p>
+    </div>
+    <div class="delete-account-form">
+      <label class="flabel" for="deleteAccountPassword">Confirm with your password</label>
+      <input type="password" id="deleteAccountPassword" autocomplete="current-password" placeholder="Enter your account password" />
+      <p id="deleteAccountMsg" class="delete-account-err" role="alert"></p>
+      <div class="delete-account-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="deleteAccountCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger-solid btn-sm" id="deleteAccountConfirmBtn"><i class="fa-solid fa-trash"></i> Permanently Delete Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Logged In Dashboard Area (User Dashboard OR Admin Dashboard) -->
 <div id="dashboardApp" style="display:none">
   <!-- Darkpro Theme: Sidebar Navigation -->
@@ -1263,6 +1284,14 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
             <p style="margin:3px 0 0;font-size:12px;color:var(--muted)">Looking to add your job history, companies, and work timeline? Manage them in Experience &amp; Resume.</p>
           </div>
           <button type="button" class="btn btn-ghost btn-sm" onclick="switchUserTab('resume');const el=$('secExperience');if(el)el.scrollIntoView({behavior:'smooth'});"><i class="fa-solid fa-arrow-right"></i> Go to Experience &amp; Resume →</button>
+        </div>
+
+        <div class="danger-zone-card" id="dangerZoneCard">
+          <div>
+            <strong><i class="fa-solid fa-triangle-exclamation"></i> Delete Account</strong>
+            <p>Permanently delete your account, release your <code>*.portfoolio.me</code> subdomain, and wipe all portfolio data. Password confirmation required.</p>
+          </div>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="openDeleteAccountBtn"><i class="fa-solid fa-trash"></i> Delete Account</button>
         </div>
       </div>
 
@@ -5059,6 +5088,93 @@ if ($('sidebarLogoutBtn')) {
     toast('🔒 Logged out');
   };
 }
+
+// Self-service Delete Account with Password Confirmation
+(function initDeleteAccountModal() {
+  const modal = $('deleteAccountModal');
+  const openBtn = $('openDeleteAccountBtn');
+  const cancelBtn = $('deleteAccountCancelBtn');
+  const backdrop = $('deleteAccountBackdrop');
+  const confirmBtn = $('deleteAccountConfirmBtn');
+  const pwInput = $('deleteAccountPassword');
+  const msgEl = $('deleteAccountMsg');
+  const subEl = $('deleteAccountSubdomain');
+  if (!modal || !openBtn) return;
+
+  const closeDeleteModal = () => {
+    modal.style.display = 'none';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.classList.remove('open');
+    if (pwInput) pwInput.value = '';
+    if (msgEl) msgEl.textContent = '';
+  };
+
+  openBtn.onclick = () => {
+    const uname = activeUserProfile && activeUserProfile.username;
+    if (subEl) subEl.textContent = uname ? `${uname}.portfoolio.me` : '*.portfoolio.me';
+    if (pwInput) pwInput.value = '';
+    if (msgEl) msgEl.textContent = '';
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
+    modal.classList.add('open');
+    if (pwInput) setTimeout(() => pwInput.focus(), 50);
+  };
+
+  if (cancelBtn) cancelBtn.onclick = closeDeleteModal;
+  if (backdrop) backdrop.onclick = closeDeleteModal;
+
+  if (confirmBtn) {
+    confirmBtn.onclick = async () => {
+      const password = pwInput ? pwInput.value : '';
+      if (!password || !password.trim()) {
+        if (msgEl) msgEl.textContent = 'Please enter your password to confirm deletion.';
+        return toast('❌ Enter your password to confirm');
+      }
+      confirmBtn.disabled = true;
+      const origHtml = confirmBtn.innerHTML;
+      confirmBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting…';
+      if (msgEl) msgEl.textContent = '';
+      try {
+        const uname = activeUserProfile && activeUserProfile.username ? String(activeUserProfile.username).toLowerCase() : '';
+        const uemail = activeUserProfile && activeUserProfile.email ? String(activeUserProfile.email).toLowerCase() : '';
+        if (typeof cloudEnabled === 'function' && cloudEnabled() && editingCloudSession) {
+          await cloudDeleteOwnAccount(password, uname);
+        }
+        try {
+          if (uname) {
+            const all = JSON.parse(localStorage.getItem('portfoolio_users_v1') || '{}');
+            delete all[uname];
+            localStorage.setItem('portfoolio_users_v1', JSON.stringify(all));
+            localStorage.removeItem('portfoolio_track_chosen_' + uname);
+            localStorage.removeItem('portfoolio_terms_accepted_' + uname);
+          }
+          if (uemail) {
+            localStorage.removeItem('portfoolio_track_chosen_' + uemail);
+            localStorage.removeItem('portfoolio_terms_accepted_' + uemail);
+          }
+          localStorage.removeItem('portfoolio_session_email');
+          localStorage.removeItem('portfoolio_track');
+          localStorage.removeItem('portfoolio_pending_track_onboarding');
+        } catch {}
+
+        activeUserProfile = null;
+        editingCloudSession = false;
+        closeDeleteModal();
+        previewTemplate('midnight');
+        showAppRole(null);
+        if (typeof renderDir === 'function') renderDir();
+        toast('🗑️ Your account has been permanently deleted.');
+      } catch (err) {
+        const errMsg = (err && err.message) ? err.message : 'Could not delete account. Please check your password.';
+        if (msgEl) msgEl.textContent = errMsg;
+        toast('❌ ' + errMsg);
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = origHtml;
+      }
+    };
+  }
+})();
 
 // Admin Console Data Loader
 async function loadAdminConsole() {

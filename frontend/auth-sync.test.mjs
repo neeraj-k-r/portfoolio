@@ -104,6 +104,19 @@ test('Auth state synchronization and configuration tests', async (t) => {
     assert.match(supabaseConfigJs, /async function cloudHasAcceptedTerms/);
   });
 
+  await t.test('Self-service Delete Account modal requires password confirmation and deletes auth/profile', () => {
+    const schemaSql = fs.readFileSync('backend/supabase-schema.sql', 'utf8');
+    const supabaseConfigJs = fs.readFileSync('backend/supabase-config.js', 'utf8');
+    assert.match(indexHtml, /id="openDeleteAccountBtn"/);
+    assert.match(indexHtml, /id="deleteAccountModal"/);
+    assert.match(indexHtml, /id="deleteAccountPassword"/);
+    assert.match(indexHtml, /id="deleteAccountConfirmBtn"/);
+    assert.match(indexHtml, /cloudDeleteOwnAccount/);
+    assert.match(supabaseConfigJs, /async function cloudDeleteOwnAccount/);
+    assert.match(supabaseConfigJs, /signInWithPassword/);
+    assert.match(schemaSql, /create or replace function public\.delete_own_account\(\)/);
+  });
+
   await t.test('index.html inline script compiles cleanly without syntax errors', () => {
     const scriptMatch = indexHtml.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
     assert.ok(scriptMatch, 'Main script tag found');

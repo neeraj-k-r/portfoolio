@@ -354,6 +354,22 @@ async function cloudDeleteProfile(username) {
   const { error } = await sb.from('profiles').delete().eq('username', String(username).toLowerCase());
   if (error) throw error;
 }
+async function cloudDeleteOwnAccount(password, username) {
+  const sb = cloud(); if (!sb) throw new Error('cloud-off');
+  if (!password || !String(password).length) throw new Error('Password is required to delete your account.');
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user || !user.email) throw new Error('Not logged in.');
+  const { error: authErr } = await sb.auth.signInWithPassword({ email: user.email, password });
+  if (authErr) throw new Error('Incorrect password. Please check your password and try again.');
+  if (username) {
+    try { await cloudDeleteSite(username); } catch {}
+  }
+  const { error: profErr } = await sb.from('profiles').delete().eq('user_id', user.id);
+  if (profErr) throw profErr;
+  try { await sb.rpc('delete_own_account'); } catch {}
+  try { await sb.auth.signOut(); } catch {}
+  return true;
+}
 
 // Boot check: wait for DOM and supabase config to be ready, then check auth state
 if (typeof window !== 'undefined') {
