@@ -138,7 +138,7 @@
 <script src="https://unpkg.com/scrollreveal"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
 <link rel="stylesheet" href="style.css?v=20261129">
-<link rel="stylesheet" href="ui.css?v=20261202">
+<link rel="stylesheet" href="ui.css?v=20261206">
 <link rel="stylesheet" href="templates.css?v=20261110c">
 <link rel="stylesheet" href="resume.css?v=20261030b">
 <link rel="stylesheet" href="pet.css?v=6">
@@ -2175,11 +2175,13 @@ if($('authGoBtn')) $('authGoBtn').addEventListener('click', async () => {
   try {
     if (typeof cloudEnabled === 'function' && cloudEnabled()) {
       if (currentAuthMode === 'signup') {
+        window.__needsTrackOnboarding = true;
+        try { localStorage.setItem('portfoolio_pending_track_onboarding', email.toLowerCase()); } catch {}
         const data = await cloudSignUp(email, pass, {
-          terms_accepted: false,
+          terms_accepted: true,
+          terms_accepted_at: termsAcceptedAt,
           terms_version: termsVersion
         });
-        try { localStorage.setItem('portfoolio_pending_track_onboarding', email.toLowerCase()); } catch {}
         if (!data.session) {
           $('authMsg').innerHTML = '✅ Account created! <strong>Check your email</strong> (and spam folder) for a confirmation link. Click it, then come back and hit <strong>Log in</strong>.';
           setAuthMode('login');
@@ -2190,14 +2192,15 @@ if($('authGoBtn')) $('authGoBtn').addEventListener('click', async () => {
         let p = null;
         try {
           p = await cloudMyProfile();
+          const fallbackStarterThemes = ['amber', 'editor', 'console', 'nova', 'codeflow', 'minimal', 'github', 'monolith', 'darkpro', 'parchment'];
+          const pickStarter = (seed) => (window.PortfoolioThemeCatalog && typeof window.PortfoolioThemeCatalog.pickDiverseTheme === 'function')
+            ? window.PortfoolioThemeCatalog.pickDiverseTheme('tech', seed)
+            : fallbackStarterThemes[Math.floor(Math.random() * fallbackStarterThemes.length)];
           if (!p) {
             let baseUser = email.split('@')[0].toLowerCase().replace(/[^a-z0-9-]+/g, '');
             if (baseUser.length < 3) baseUser = 'user-' + Math.floor(Math.random() * 10000);
             if (baseUser.length > 20) baseUser = baseUser.slice(0, 20);
-            const fallbackStarterThemes = ['amber', 'editor', 'console', 'nova', 'codeflow', 'minimal', 'github', 'monolith', 'darkpro', 'parchment'];
-            const diverseStarterTpl = (window.PortfoolioThemeCatalog && typeof window.PortfoolioThemeCatalog.pickDiverseTheme === 'function')
-              ? window.PortfoolioThemeCatalog.pickDiverseTheme('tech', baseUser + '-' + Date.now())
-              : fallbackStarterThemes[Math.floor(Math.random() * fallbackStarterThemes.length)];
+            const diverseStarterTpl = pickStarter(baseUser + '-' + Date.now());
             const starterProfile = {
               username: baseUser,
               name: email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
@@ -2207,7 +2210,8 @@ if($('authGoBtn')) $('authGoBtn').addEventListener('click', async () => {
               status: 'approved',
               template: diverseStarterTpl,
               track: 'tech',
-              terms_accepted: false,
+              terms_accepted: true,
+              terms_accepted_at: termsAcceptedAt,
               terms_version: termsVersion
             };
             try {
@@ -2216,11 +2220,13 @@ if($('authGoBtn')) $('authGoBtn').addEventListener('click', async () => {
               starterProfile.username = (baseUser.slice(0, 16)) + '-' + Math.floor(Math.random() * 900 + 100);
               try { p = await cloudSaveProfile(starterProfile); } catch {}
             }
+          } else if (!p.template || p.template === 'midnight') {
+            p.template = pickStarter((p.username || email) + '-' + Date.now());
+            try { await cloudSaveProfile(p); } catch {}
           }
         } catch (starterErr) {
           console.warn('Starter profile initialization note:', starterErr);
         }
-        window.__needsTrackOnboarding = true;
       } else {
         await cloudSignIn(email, pass);
       }
@@ -2431,6 +2437,10 @@ function showAppRole(role, emailOrUser, profile = null) {
     
     activeUserProfile = profile;
     setupUserDashboardView(profile);
+    if (typeof shouldShowTrackOnboarding === 'function' && shouldShowTrackOnboarding(emailOrUser, profile)) {
+      if ($('techStudio')) $('techStudio').style.display = 'none';
+      if ($('visualStudio')) $('visualStudio').style.display = 'none';
+    }
     // lock claim email to the login account (permanent identity)
     if (!profile && $('inEmail')) { $('inEmail').value = emailOrUser || ''; $('inEmail').readOnly = true; }
     maybePromptTermsAcceptance(emailOrUser, profile);
@@ -2497,6 +2507,20 @@ async function maybePromptTermsAcceptance(emailOrUser, profile) {
   }
 }
 
+function shouldShowTrackOnboarding(emailOrUser, profile) {
+  const userKey = String((profile && profile.username) || emailOrUser || 'local').toLowerCase();
+  const chosenKey = 'portfoolio_track_chosen_' + userKey;
+  let alreadyChosen = false;
+  let pendingEmail = '';
+  try {
+    alreadyChosen = !!localStorage.getItem(chosenKey);
+    pendingEmail = localStorage.getItem('portfoolio_pending_track_onboarding') || '';
+  } catch {}
+  if (alreadyChosen) return false;
+  const isStarterProfile = !profile || !profile.username || profile.title === 'Creator & Developer';
+  return !!window.__needsTrackOnboarding || isStarterProfile || (!!pendingEmail && pendingEmail === String(emailOrUser || '').toLowerCase());
+}
+
 function maybePromptTrackOnboarding(emailOrUser, profile) {
   const modal = $('trackOnboardingModal');
   if (!modal) return;
@@ -2509,7 +2533,7 @@ function maybePromptTrackOnboarding(emailOrUser, profile) {
     pendingEmail = localStorage.getItem('portfoolio_pending_track_onboarding') || '';
   } catch {}
 
-  const isStarterProfile = !!(profile && profile.title === 'Creator & Developer');
+  const isStarterProfile = !profile || !profile.username || profile.title === 'Creator & Developer';
   const isPendingSignup = !!window.__needsTrackOnboarding || isStarterProfile || (pendingEmail && pendingEmail === String(emailOrUser || '').toLowerCase());
   if (!isPendingSignup || alreadyChosen) return;
 

@@ -105,7 +105,7 @@ async function cloudSaveProfile(p) {
     experience: Array.isArray(p.experience) ? p.experience.slice(0, 20) : [],
     education: Array.isArray(p.education) ? p.education.slice(0, 10) : [],
     certifications: Array.isArray(p.certifications) ? p.certifications.slice(0, 10) : [],
-    track: (p.track === 'visual' || (existing && existing.track === 'visual')) ? 'visual' : 'tech',
+    track: (p.track === 'visual' || p.track === 'tech') ? p.track : ((existing && existing.track === 'visual') ? 'visual' : 'tech'),
     works: Array.isArray(p.works) ? p.works.slice(0, 30) : [],
     about_story: typeof p.about_story === 'string' ? p.about_story : (p.about && typeof p.about.story === 'string' ? p.about.story : ''),
     about_headline: typeof p.about_headline === 'string' ? p.about_headline : (p.about && typeof p.about.headline === 'string' ? p.about.headline : ''),
@@ -357,21 +357,32 @@ async function cloudDeleteProfile(username) {
 
 // Boot check: wait for DOM and supabase config to be ready, then check auth state
 if (typeof window !== 'undefined') {
+  const restoreCloudSession = async (user) => {
+    if (!user) return;
+    if (typeof currentUserRole !== 'undefined' && currentUserRole) return;
+    if (await cloudIsAdmin()) {
+      showAppRole('admin', PORTFOOLIO_SUPERADMIN_EMAIL);
+      return;
+    }
+    const p = await cloudMyProfile();
+    editingCloudSession = true;
+    showAppRole('user', user.email, p);
+  };
+
   window.addEventListener('DOMContentLoaded', async () => {
     try {
       if (typeof cloudEnabled === 'function' && cloudEnabled()) {
         const sb = cloud();
         if (!sb) return;
         const { data: { user } } = await sb.auth.getUser();
-        if (!user) return;
-
-        if (await cloudIsAdmin()) {
-          showAppRole('admin', PORTFOOLIO_SUPERADMIN_EMAIL);
-          return;
+        if (user) {
+          await restoreCloudSession(user);
         }
-        const p = await cloudMyProfile();
-        editingCloudSession = true;
-        showAppRole('user', user.email, p);
+        sb.auth.onAuthStateChange(async (event, session) => {
+          if (event === 'SIGNED_IN' && session && session.user) {
+            try { await restoreCloudSession(session.user); } catch {}
+          }
+        });
       }
     } catch (e) {
       console.warn('Boot auth check:', e);
