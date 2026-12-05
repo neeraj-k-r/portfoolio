@@ -2469,6 +2469,7 @@ function showAppRole(role, emailOrUser, profile = null) {
     if (typeof shouldShowTrackOnboarding === 'function' && shouldShowTrackOnboarding(emailOrUser, profile)) {
       if ($('techStudio')) $('techStudio').style.display = 'none';
       if ($('visualStudio')) $('visualStudio').style.display = 'none';
+      if ($('studioPanes')) $('studioPanes').style.display = 'none';
     }
     // lock claim email to the login account (permanent identity)
     if (!profile && $('inEmail')) { $('inEmail').value = emailOrUser || ''; $('inEmail').readOnly = true; }
@@ -2761,12 +2762,14 @@ function setupUserDashboardView(profile) {
     if(wizard) wizard.style.display = '';
     if(techSt) techSt.style.display = 'none';
     if(visSt) visSt.style.display = 'none';
+    if($('studioPanes')) $('studioPanes').style.display = 'none';
     if(headerName) headerName.textContent = 'Developer';
     if(statusPill) { statusPill.textContent = '● NO SUBDOMAIN CLAIMED'; statusPill.className = 'status-pill none'; }
     if($('trackPicker')) $('trackPicker').style.display = 'flex';
   } else {
     if(wizard) wizard.style.display = 'none';
     if($('trackPicker')) $('trackPicker').style.display = 'none';
+    if($('studioPanes')) $('studioPanes').style.display = '';
     if(techSt) techSt.style.display = visual ? 'none' : 'block';
     if(visSt) visSt.style.display = visual ? 'block' : 'none';
     if(headerName) headerName.textContent = profile.name ? profile.name.split(' ')[0] : profile.username;
