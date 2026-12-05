@@ -117,6 +117,20 @@ test('Auth state synchronization and configuration tests', async (t) => {
     assert.match(schemaSql, /create or replace function public\.delete_own_account\(\)/);
   });
 
+  await t.test('Public profile reads exclude private email/phone/user_id via public_profiles view', () => {
+    const schemaSql = fs.readFileSync('backend/supabase-schema.sql', 'utf8');
+    const supabaseConfigJs = fs.readFileSync('backend/supabase-config.js', 'utf8');
+    assert.doesNotMatch(schemaSql, /for select using \(true\)/);
+    assert.match(schemaSql, /for select using \(auth\.uid\(\) = user_id or is_admin\(\)\)/);
+    assert.match(schemaSql, /create or replace view public\.public_profiles as/);
+    assert.match(schemaSql, /create or replace function public\.is_username_taken/);
+    const viewMatch = schemaSql.match(/create or replace view public\.public_profiles as([\s\S]*?)from public\.profiles/);
+    assert.ok(viewMatch, 'public_profiles view SQL found');
+    assert.doesNotMatch(viewMatch[1], /\bemail\b|\bphone\b|\buser_id\b|\bterms_accepted/);
+    assert.match(supabaseConfigJs, /public_profiles/);
+    assert.match(supabaseConfigJs, /is_username_taken/);
+  });
+
   await t.test('index.html inline script compiles cleanly without syntax errors', () => {
     const scriptMatch = indexHtml.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
     assert.ok(scriptMatch, 'Main script tag found');

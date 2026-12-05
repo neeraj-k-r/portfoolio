@@ -63,8 +63,9 @@ $$ select (auth.jwt() ->> 'email') = 'portfoolio.me@gmail.com'
 alter table profiles enable row level security;
 drop policy if exists "public read" on profiles;
 drop policy if exists "public read approved" on profiles;
-create policy "public read" on profiles
-  for select using (true);
+drop policy if exists "owner or admin read" on profiles;
+create policy "owner or admin read" on profiles
+  for select using (auth.uid() = user_id or is_admin());
 drop policy if exists "owner insert" on profiles;
 drop policy if exists "request insert" on profiles;
 create policy "owner insert" on profiles
@@ -240,3 +241,28 @@ $$;
 
 revoke all on function public.delete_own_account() from public;
 grant execute on function public.delete_own_account() to authenticated;
+
+-- 13) Public portfolio read view (explicitly excludes private email, phone, user_id, and legal audit fields)
+create or replace view public.public_profiles as
+select
+  username, name, title, tagline, location,
+  github, linkedin, instagram, show_instagram,
+  show_pet, pet_greeting, pet_type,
+  template, skills, projects, available, avatar_url, status,
+  site_type, site_path, site_updated_at,
+  experience, education, resume, certifications,
+  track, works,
+  about_story, about_headline, about_badge, about_origin, about_stats,
+  featured, created_at, updated_at
+from public.profiles
+where status = 'approved';
+
+grant select on public.public_profiles to anon, authenticated;
+
+create or replace function public.is_username_taken(u text)
+returns boolean language sql security definer set search_path = public as $$
+  select exists(select 1 from public.profiles where username = lower(trim(u)));
+$$;
+
+revoke all on function public.is_username_taken(text) from public;
+grant execute on function public.is_username_taken(text) to anon, authenticated;

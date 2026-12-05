@@ -61,7 +61,10 @@ function getShowInstagram(p) {
 }
 async function cloudGetProfile(username) {
   const sb = cloud(); if (!sb) return null;
-  const { data } = await sb.from('profiles').select('*').eq('username', String(username).toLowerCase()).eq('status', 'approved').maybeSingle();
+  const u = String(username).toLowerCase();
+  const pub = await sb.from('public_profiles').select('*').eq('username', u).maybeSingle();
+  if (!pub.error) return normRow(pub.data) || null;
+  const { data } = await sb.from('profiles').select('*').eq('username', u).eq('status', 'approved').maybeSingle();
   return normRow(data) || null;
 }
 async function cloudCheckUsernameTaken(username) {
@@ -70,6 +73,10 @@ async function cloudCheckUsernameTaken(username) {
   if (!u) return true;
   if (!sb) return false;
   try {
+    const rpcRes = await sb.rpc('is_username_taken', { u });
+    if (!rpcRes.error && typeof rpcRes.data === 'boolean') return rpcRes.data;
+    const pubRes = await sb.from('public_profiles').select('username').eq('username', u).maybeSingle();
+    if (!pubRes.error) return !!pubRes.data;
     const { data } = await sb.from('profiles').select('username').eq('username', u).maybeSingle();
     return !!data;
   } catch (e) {
@@ -340,7 +347,10 @@ async function cloudPending() {
 }
 async function cloudListProfiles() {
   const sb = cloud(); if (!sb) return [];
-  const { data, error } = await sb.from('profiles').select('username,name,title,avatar_url,template,track,location,featured').eq('status', 'approved').order('created_at', { ascending: false }).limit(200);
+  const cols = 'username,name,title,avatar_url,template,track,location,featured';
+  const pub = await sb.from('public_profiles').select(cols).order('created_at', { ascending: false }).limit(200);
+  if (!pub.error) return pub.data || [];
+  const { data, error } = await sb.from('profiles').select(cols).eq('status', 'approved').order('created_at', { ascending: false }).limit(200);
   if (error) throw error;
   return data || [];
 }

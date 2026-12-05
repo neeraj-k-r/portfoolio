@@ -57,14 +57,20 @@ function dpProjectIcon(pr) {
 async function getProfile(sub) {
   // 1) Supabase: approved rows are publicly readable
   try {
-    const petSelect = 'username,name,title,tagline,email,phone,location,github,linkedin,instagram,show_instagram,show_pet,pet_greeting,pet_type,template,skills,projects,avatar_url,site_type,site_path,experience,education,resume,track,works,about_story,about_headline,about_badge,about_origin,about_stats';
-    const fullSelect = 'username,name,title,tagline,email,phone,location,github,linkedin,instagram,show_instagram,template,skills,projects,avatar_url,site_type,site_path,experience,education,resume,track,works,about_story,about_headline,about_badge,about_origin,about_stats';
-    const v2Select = 'username,name,title,tagline,email,phone,location,github,linkedin,instagram,show_instagram,template,skills,projects,avatar_url,site_type,site_path,experience,education,resume,track,works';
+    const petSelect = 'username,name,title,tagline,location,github,linkedin,instagram,show_instagram,show_pet,pet_greeting,pet_type,template,skills,projects,avatar_url,site_type,site_path,experience,education,resume,track,works,about_story,about_headline,about_badge,about_origin,about_stats';
+    const fullSelect = 'username,name,title,tagline,location,github,linkedin,instagram,show_instagram,template,skills,projects,avatar_url,site_type,site_path,experience,education,resume,track,works,about_story,about_headline,about_badge,about_origin,about_stats';
+    const v2Select = 'username,name,title,tagline,location,github,linkedin,instagram,show_instagram,template,skills,projects,avatar_url,site_type,site_path,experience,education,resume,track,works';
     // Fallback select for DBs where the owner never re-ran supabase-schema.sql
     // (missing site_type / resume columns). PostgREST 400s the whole query
     // when any selected column is absent, so retry with v1 core columns.
-    const coreSelect = 'username,name,title,tagline,email,phone,location,github,linkedin,template,skills,projects,avatar_url';
+    const coreSelect = 'username,name,title,tagline,location,github,linkedin,template,skills,projects,avatar_url';
     const fetchSel = async (sel) => {
+      const pubUrl = `${SUPABASE_URL}/rest/v1/public_profiles?username=eq.${encodeURIComponent(sub)}&select=${sel}`;
+      const rPub = await fetch(pubUrl, { headers: { apikey: SUPABASE_KEY, Accept: 'application/json' } });
+      if (rPub.ok) {
+        const rows = await rPub.json();
+        return rows.length ? rows[0] : null;
+      }
       const url = `${SUPABASE_URL}/rest/v1/profiles?username=eq.${encodeURIComponent(sub)}&status=eq.approved&select=${sel}`;
       const r = await fetch(url, { headers: { apikey: SUPABASE_KEY, Accept: 'application/json' } });
       if (!r.ok) return null;
@@ -9826,9 +9832,14 @@ Sitemap: https://portfoolio.me/sitemap.xml
     // Search Engine Optimization (SEO): dynamic sitemap.xml with approved user portfolios
     if (url.pathname === '/sitemap.xml') {
       try {
-        const sRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?status=eq.approved&select=username,updated_at&order=updated_at.desc`, {
+        let sRes = await fetch(`${SUPABASE_URL}/rest/v1/public_profiles?select=username,updated_at&order=updated_at.desc`, {
           headers: { apikey: SUPABASE_KEY, Accept: 'application/json' },
         });
+        if (!sRes.ok) {
+          sRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?status=eq.approved&select=username,updated_at&order=updated_at.desc`, {
+            headers: { apikey: SUPABASE_KEY, Accept: 'application/json' },
+          });
+        }
         const rows = sRes.ok ? await sRes.json() : [];
         const users = (rows && rows.length) ? rows : [
           { username: 'neerajkr' }, { username: 'demo' }, { username: 'arjun' },
