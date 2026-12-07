@@ -101,6 +101,30 @@
   force = true
 
 [[redirects]]
+  from = "/server.mjs"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/scratch/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
   from = "/u/:user/resume"
   to = "/frontend/?u=:user&resume=1"
   status = 200
@@ -152,10 +176,12 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Origin = "https://portfoolio.me"
     Content-Security-Policy = "default-src 'self' https://*.portfoolio.me; script-src 'self' 'unsafe-inline' https://*.portfoolio.me https://fonts.googleapis.com https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://*.portfoolio.me https://fonts.googleapis.com https://fonts.gstatic.com https://cdnjs.cloudflare.com https://unicons.iconscout.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://*.portfoolio.me https://fonts.gstatic.com https://cdnjs.cloudflare.com https://unicons.iconscout.com https://unpkg.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.portfoolio.me https://oorcivmymcokbjiawkig.supabase.co https://*.supabase.co https://res.cloudinary.com https://api.cloudinary.com https://github-contributions-api.jogruber.de https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
+    X-Permitted-Cross-Domain-Policies = "none"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
@@ -176,6 +202,13 @@
   for = "/badge.svg"
   [headers.values]
     Content-Type = "image/svg+xml; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
     Cache-Control = "public, max-age=3600"
     Access-Control-Allow-Origin = "*"
 

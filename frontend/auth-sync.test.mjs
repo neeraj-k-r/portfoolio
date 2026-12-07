@@ -131,6 +131,20 @@ test('Auth state synchronization and configuration tests', async (t) => {
     assert.match(supabaseConfigJs, /is_username_taken/);
   });
 
+  await t.test('Frontend XSS helpers, upload iframe sandbox, and netlify.toml hardening are active', () => {
+    const netlifyToml = fs.readFileSync('netlify.toml', 'utf8');
+    assert.match(indexHtml, /'&': '&amp;'/);
+    assert.match(indexHtml, /'<': '&lt;'/);
+    assert.match(indexHtml, /function safeUrl\(u/);
+    const uploadIframe = indexHtml.match(/<iframe[^>]*id="uploadPreview"[^>]*>/);
+    assert.ok(uploadIframe, 'uploadPreview iframe exists');
+    assert.doesNotMatch(uploadIframe[0], /allow-same-origin/);
+    assert.match(netlifyToml, /Access-Control-Allow-Origin = "https:\/\/portfoolio\.me"/);
+    assert.match(netlifyToml, /from = "\/server\.mjs"/);
+    assert.match(netlifyToml, /from = "\/scratch\/\*"/);
+    assert.match(netlifyToml, /Cross-Origin-Opener-Policy = "same-origin-allow-popups"/);
+  });
+
   await t.test('index.html inline script compiles cleanly without syntax errors', () => {
     const scriptMatch = indexHtml.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
     assert.ok(scriptMatch, 'Main script tag found');

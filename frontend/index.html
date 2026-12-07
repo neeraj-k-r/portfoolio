@@ -1726,7 +1726,7 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
           <div class="full">
             <label class="flabel">Step 3 — preview, then publish</label>
             <!-- Staging preview keeps allow-same-origin: blob: asset URLs only load same-origin, and content is the uploader's own files shown only to themselves -->
-            <iframe id="uploadPreview" title="upload preview" sandbox="allow-scripts allow-same-origin" style="width:100%;height:340px;border:1px solid var(--stroke);border-radius:12px;background:#fff;display:none"></iframe>
+            <iframe id="uploadPreview" title="upload preview" sandbox="allow-scripts" style="width:100%;height:340px;border:1px solid var(--stroke);border-radius:12px;background:#fff;display:none"></iframe>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
               <button type="button" class="btn btn-primary btn-sm" id="uploadPublishBtn" disabled><i class="fa-solid fa-rocket"></i> Publish to my subdomain</button>
               <button type="button" class="btn btn-ghost btn-sm" id="uploadRevertBtn"><i class="fa-solid fa-rotate-left"></i> Use builder theme instead</button>
@@ -2112,7 +2112,13 @@ function toast(m){const t=document.getElementById('toast');if(!t)return;t.textCo
 const $=id=>document.getElementById(id);
 // Legacy rows may store lists as comma strings — normalize before .map/.join.
 const asArray = (v) => Array.isArray(v) ? v : (typeof v === 'string' && v.trim() ? v.split(',').map(s => s.trim()).filter(Boolean) : []);
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": "'" }[c])); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function safeUrl(u, fallback = '#') {
+  if (!u) return fallback;
+  const s = String(u).trim();
+  if (/^(https?:\/\/|mailto:|tel:|#|\/)/i.test(s)) return esc(s);
+  return fallback;
+}
 
 let currentAuthMode = 'signup';
 let currentUserRole = null; // 'user' | 'admin' | null
