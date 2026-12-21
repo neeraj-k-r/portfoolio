@@ -205,10 +205,14 @@ async function serveUploadedSite(sub, pathname) {
       `${SUPABASE_URL}/storage/v1/object/public/${SITES_BUCKET}/sites/${encodeURIComponent(sub)}/${key.split('/').map(encodeURIComponent).join('/')}`);
     if (!r.ok) return null;
     const buf = await r.arrayBuffer();
+    const inferredMime = siteMime(key);
+    const contentType = inferredMime !== 'application/octet-stream'
+      ? inferredMime
+      : (r.headers.get('content-type') || inferredMime);
     return new Response(buf, {
       headers: {
-        'content-type': r.headers.get('content-type') || siteMime(key),
-        'cache-control': /\.html?$/.test(key) ? 'public, max-age=60' : 'public, max-age=86400',
+        'content-type': contentType,
+        'cache-control': /\.html?$/i.test(key) ? 'public, max-age=0, must-revalidate' : 'public, max-age=86400',
         ...SEC_HEADERS,
       },
     });

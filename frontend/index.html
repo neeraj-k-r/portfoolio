@@ -3006,16 +3006,33 @@ function paintTrackTabs(profile) {
   const visual = (profile && profile.track) === 'visual' || ['gallery', 'studio', 'noir', 'museum', 'catalog', 'bloom', 'motion', 'atelier', 'cinema', 'arch', 'zine', 'zen', 'desire', 'lumina', 'vogue', 'filmstrip', 'biennale', 'pavilion', 'documenta', 'triennale', 'sketchbook', 'salon', 'illustra', 'techno', 'analog', 'mythos', 'lo', 'mara'].includes(String((profile && profile.template) || '').toLowerCase());
   document.body.classList.toggle('visual-user', visual);
 
+  const currentTrack = visual ? 'visual' : 'tech';
+  const trackCards = Array.from(document.querySelectorAll(`#edTplGrid .tpl-card[data-vtrack="${currentTrack}"]`));
+  const totalCount = trackCards.length || (visual ? 28 : 36);
+  let darkCount = 0;
+  let minCount = 0;
+  if (window.PortfoolioThemeCatalog && typeof window.PortfoolioThemeCatalog.getTheme === 'function') {
+    trackCards.forEach(c => {
+      const id = (c.querySelector('input[name="edtpl"]')?.value || '').toLowerCase();
+      const meta = window.PortfoolioThemeCatalog.getTheme(id) || {};
+      if (meta.dark) darkCount++;
+      if (meta.tags && (meta.tags.includes('minimal') || meta.tags.includes('clean'))) minCount++;
+    });
+  }
+
   // Update pill count & subtitle based on track (never mix visual artist into developer portfolio)
   const allCount = document.querySelector('#themeFilterPills .filter-pill[data-filter="all"] .pill-count');
-  if (allCount) {
-    allCount.textContent = visual ? '29' : '35';
-  }
+  if (allCount) allCount.textContent = String(totalCount);
+  const darkPillCount = document.querySelector('#themeFilterPills .filter-pill[data-filter="dark"] .pill-count');
+  if (darkPillCount && darkCount) darkPillCount.textContent = String(darkCount);
+  const minPillCount = document.querySelector('#themeFilterPills .filter-pill[data-filter="minimal"] .pill-count');
+  if (minPillCount && minCount) minPillCount.textContent = String(minCount);
+
   const descEl = document.querySelector('.theme-showcase-desc');
   if (descEl) {
     descEl.textContent = visual 
-      ? 'Browse all 29 handcrafted visual artist & gallery portfolio designs. Click any card to apply.'
-      : 'Browse all 35 handcrafted developer portfolio designs in full visual fidelity. Click any card to apply.';
+      ? `Browse all ${totalCount} handcrafted visual artist & gallery portfolio designs. Click any card to apply.`
+      : `Browse all ${totalCount} handcrafted developer portfolio designs in full visual fidelity. Click any card to apply.`;
   }
 
   // Active pill defaults to All for the current track
