@@ -9983,7 +9983,7 @@ Sitemap: https://portfoolio.me/sitemap.xml
     if (url.pathname === '/resume' || url.pathname === '/resume/' || url.searchParams.get('resume')) {
       const html = injectPet(pageResume(p), p);
       return new Response(html, {
-        headers: { 'content-type': 'text/html;charset=UTF-8', 'cache-control': 'public, max-age=300', ...SEC_HEADERS },
+        headers: { 'content-type': 'text/html;charset=UTF-8', 'cache-control': 'public, max-age=0, must-revalidate', ...SEC_HEADERS },
       });
     }
     // custom upload wins over builder templates — serve raw files incl. assets
@@ -10008,7 +10008,7 @@ Sitemap: https://portfoolio.me/sitemap.xml
     if (isVisualTrack) {
       const html = injectPet(pageGallery(p, url.searchParams.get('w'), url), p);
       return new Response(html, {
-        headers: { 'content-type': 'text/html;charset=UTF-8', 'cache-control': 'public, max-age=300', ...SEC_HEADERS },
+        headers: { 'content-type': 'text/html;charset=UTF-8', 'cache-control': 'public, max-age=0, must-revalidate', ...SEC_HEADERS },
       });
     }
     if (url.pathname.startsWith('/skills/') || url.searchParams.has('skill')) {
@@ -10016,7 +10016,7 @@ Sitemap: https://portfoolio.me/sitemap.xml
     }
     const html = injectPet(page(p, url), p);
     return new Response(html, {
-      headers: { 'content-type': 'text/html;charset=UTF-8', 'cache-control': 'public, max-age=300', ...SEC_HEADERS },
+      headers: { 'content-type': 'text/html;charset=UTF-8', 'cache-control': 'public, max-age=0, must-revalidate', ...SEC_HEADERS },
     });
   },
 };
