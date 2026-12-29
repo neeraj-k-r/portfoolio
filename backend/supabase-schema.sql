@@ -5,7 +5,7 @@ create table if not exists profiles (
   user_id uuid not null unique references auth.users(id) on delete cascade,
   name text not null, title text not null, tagline text default '',
   email text not null, phone text default '', location text default '',
-  github text default '', linkedin text default '', template text default 'midnight',
+  github text default '', linkedin text default '', template text default 'amber',
   skills jsonb default '[]', projects jsonb default '[]',
   available boolean default true,
   created_at timestamptz default now(), updated_at timestamptz default now()

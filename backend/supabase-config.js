@@ -106,7 +106,7 @@ async function cloudSaveProfile(p) {
   const row = {
     user_id: user.id, username: p.username.toLowerCase(), name: p.name, title: p.title,
     tagline: p.tagline, email: user.email, phone: p.phone, location: p.location,
-    github: p.github, linkedin: p.linkedin, instagram: p.instagram || '', template: p.template || 'midnight',
+    github: p.github, linkedin: p.linkedin, instagram: p.instagram || '', template: (p.template && p.template !== 'midnight') ? p.template : 'amber',
     avatar_url: getAvatar(p),
     skills: p.skills || [], projects: p.projects || [], available: p.available !== false,
     experience: Array.isArray(p.experience) ? p.experience.slice(0, 20) : [],

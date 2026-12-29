@@ -41,11 +41,12 @@ describe('Theme Showcase Dribbble Grid Tests', () => {
     assert(css.includes('.dribbble-theme-card .tpl-meta'), 'style.css must hide .tpl-meta in .dribbble-theme-card');
   });
 
-  it('cards render authentic theme visual previews with midnight support', () => {
+  it('cards render authentic theme visual previews and exclude removed midnight theme', () => {
     const html = fs.readFileSync('frontend/index.html', 'utf8');
     const tpl = fs.readFileSync('frontend/templates.js', 'utf8');
     assert(html.includes('dribbble-shot-canvas'), 'index.html must include .dribbble-shot-canvas');
-    assert(tpl.includes('midnight: renderMidnight'), 'templates.js must export midnight in PortfoolioTemplates');
+    assert(tpl.includes('amber: renderAmber'), 'templates.js must export amber in PortfoolioTemplates');
+    assert(!catalog.getAllThemes().some(t => t.id === 'midnight'), 'midnight theme must be removed from theme catalog');
   });
 
   it('theme-catalog query and search helpers work accurately', () => {

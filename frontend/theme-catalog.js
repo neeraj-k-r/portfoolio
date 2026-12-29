@@ -17,7 +17,6 @@
   
   
   const TECH_AUTHORS = {
-    midnight: { name: 'Kakha Kakhadzen', handle: '@kakhakhadze', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80', initials: 'KK' },
     minimal: { name: 'Type08 (Alen Pavlovic)', handle: '@type08', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80', initials: 'AP' },
     terminal: { name: 'Elliot Alderson', handle: '@mrrobot', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80', initials: 'EA' },
     creative: { name: 'Studio Pigment', handle: '@pigment', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80', initials: 'SP' },
@@ -56,20 +55,6 @@
   };
 
   const DEV_THEMES = {
-    midnight: {
-      id: 'midnight',
-      tags: ["dark","developer","neon","cyber","particles"],
-      likes: 84,
-      views: '13.8k', author: TECH_AUTHORS['midnight'] || { name: 'Portfoolio Studio', handle: '@portfoolio', initials: 'PF' },
-      title: 'Midnight Wow',
-      subtitle: 'Dark neon glowing developer portfolio',
-      track: 'tech',
-      badge: 'PRO',
-      accentColor: '#38bdf8',
-      gradient: 'linear-gradient(135deg, #090d16 0%, #1e1b4b 100%)',
-      icon: '🌌',
-      dark: true
-    },
     minimal: {
       id: 'minimal',
       tags: ["light","clean","swiss","minimal","ats","typography"],
@@ -1023,30 +1008,11 @@
   
   
   function getThemeShotHtml(themeId, meta) {
-    const id = (themeId || 'midnight').toLowerCase();
+    const id = (themeId || 'amber').toLowerCase();
     const title = (meta && meta.title) || id;
     const author = (meta && meta.author) || { name: 'Creator', handle: '@creator' };
 
     switch(id) {
-      case 'midnight':
-        return `
-          <div class="shot-chrome"><span class="sc-dot"></span><span class="sc-dot"></span><span class="sc-dot"></span><span class="sc-url">alex.portfoolio.me</span></div>
-          <div class="shot-body shot-midnight-body">
-            <div class="shot-hero-row">
-              <div class="shot-avatar-glow" style="background:linear-gradient(135deg,#38bdf8,#818cf8)"></div>
-              <div>
-                <div class="shot-badge-cyan">SYSTEMS ARCHITECT</div>
-                <div class="shot-heading-white">Alex Vance</div>
-              </div>
-            </div>
-            <div class="shot-code-preview">
-              <span class="shot-token-kw">const</span> <span class="shot-token-fn">cluster</span> = <span class="shot-token-kw">new</span> <span class="shot-token-cls">HyperMesh</span>();
-            </div>
-            <div class="shot-pills">
-              <span class="shot-pill">React</span><span class="shot-pill">Rust</span><span class="shot-pill">Three.js</span>
-            </div>
-          </div>`;
-
       case 'minimal':
         return `
           <div class="shot-chrome light"><span class="sc-dot"></span><span class="sc-dot"></span><span class="sc-dot"></span><span class="sc-url">nordic.portfoolio.me</span></div>
@@ -1836,9 +1802,10 @@
   }
 
   function getTheme(id) {
-    if (!id) return CATALOG.midnight;
+    const fallback = CATALOG.amber || CATALOG.minimal || Object.values(CATALOG)[0];
+    if (!id) return fallback;
     const cleanId = String(id).toLowerCase().trim();
-    return CATALOG[cleanId] || CATALOG.midnight;
+    return CATALOG[cleanId] || fallback;
   }
 
   function getAllThemes() {

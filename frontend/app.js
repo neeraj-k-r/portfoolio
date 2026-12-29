@@ -1125,13 +1125,14 @@ function renderPortfolio(p) {
   p = normLocalProfile(p) || p;
   syncCompanionPet(p);
   const qTpl = new URLSearchParams(location.search).get('template') || new URLSearchParams(location.search).get('t');
-  let tpl = String(qTpl || p.template || 'midnight').toLowerCase();
+  let tpl = String(qTpl || p.template || 'amber').toLowerCase();
+  if (tpl === 'midnight') tpl = 'amber';
   const visualOnly = ['gallery', 'studio', 'noir', 'museum', 'catalog', 'bloom', 'motion', 'atelier', 'cinema', 'arch', 'zine', 'zen', 'desire', 'lumina', 'vogue', 'filmstrip', 'biennale', 'pavilion', 'documenta', 'triennale', 'sketchbook', 'salon', 'illustra', 'techno', 'analog', 'mythos', 'lo', 'mara'];
   if (visualOnly.includes(tpl)) {
     renderGallery(p);
     return;
   }
-  if (tpl !== 'midnight' && window.PortfoolioTemplates && window.PortfoolioTemplates[tpl]) {
+  if (window.PortfoolioTemplates && window.PortfoolioTemplates[tpl]) {
     window.PortfoolioTemplates[tpl](p); return;
   }
   document.body.dataset.template = 'midnight';
@@ -1672,7 +1673,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     const switchTheme = (themeName) => {
-      const preset = themePresets[themeName] || themePresets.midnight;
+      const preset = themePresets[themeName] || themePresets.minimal || themePresets.terminal;
       previewFrame.setAttribute('data-active-theme', themeName);
 
       themeBtns.forEach(btn => {
@@ -1704,8 +1705,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     });
 
-    // Default to midnight
-    switchTheme('midnight');
+    // Default to minimal
+    switchTheme('minimal');
   };
 
   // Theme gallery lightbox
@@ -1719,7 +1720,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const modalSkills = document.getElementById('modalSkills');
     const modalThemeBtns = document.querySelectorAll('#modalThemes .footer-theme-btn');
     const modalPresets = {
-      midnight: { name: 'Your Name', title: 'Full-Stack Developer', desc: 'Building scalable web apps. Open to opportunities.', skills: ['React', 'TypeScript', 'Node.js'] },
       minimal: { name: 'Alex Morgan', title: 'Product Engineer', desc: 'Crafting thoughtful digital interfaces with clean architecture.', skills: ['UI/UX', 'Next.js', 'Tailwind'] },
       terminal: { name: 'dev@root:~$', title: 'Systems & Backend Engineer', desc: 'Kernel hacker, Rust enthusiast, distributed systems builder.', skills: ['Rust', 'Go', 'Kubernetes'] },
       creative: { name: 'Maya Lin', title: 'Creative Technologist', desc: 'Blending generative art, WebGL, and interactive 3D experiences.', skills: ['Three.js', 'WebGL', 'GLSL'] },
@@ -1788,7 +1788,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       triennale: { name: 'Matteo Colombo', title: 'Industrial & Spatial Designer', desc: 'International design exposition with Milanese modernist typography & chromatic layout.', skills: ['Product Design', 'Modernist Systems', 'Spatial Planning', 'Chromatic Form'] },
     };
     let lastFocus = null;
-    let currentModalTheme = 'midnight';
+    let currentModalTheme = 'minimal';
     const modalPreviewIframe = document.getElementById('modalPreviewIframe');
     const modalWinUrl = document.getElementById('modalWinUrl');
     const modalViewport = document.getElementById('modalViewport');
@@ -2000,7 +2000,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       lastFocus = document.activeElement;
       modalBody.setAttribute('data-theme', theme);
       modalName.textContent = name || theme;
-      const preset = modalPresets[theme] || modalPresets.midnight;
+      const preset = modalPresets[theme] || modalPresets.minimal;
       if (modalAvatar) modalAvatar.textContent = (preset.name || 'Y').trim().charAt(0).toUpperCase();
       if (modalTitle) modalTitle.textContent = preset.title;
       if (modalDesc) modalDesc.textContent = preset.desc;
@@ -2030,7 +2030,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const theme = btn.dataset.theme;
         modalBody.setAttribute('data-theme', theme);
         modalName.textContent = btn.textContent;
-        const preset = modalPresets[theme] || modalPresets.midnight;
+        const preset = modalPresets[theme] || modalPresets.minimal;
         if (modalAvatar) modalAvatar.textContent = (preset.name || 'Y').trim().charAt(0).toUpperCase();
         if (modalTitle) modalTitle.textContent = preset.title;
         if (modalDesc) modalDesc.textContent = preset.desc;
@@ -2313,7 +2313,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 // LIVE THEME SHOWCASE STAGE COMPILER & ENGINE
 // ============================================================================
 window.buildThemeLiveHtml = function(theme, profile) {
-  const t = (theme || 'midnight').toLowerCase();
+  const t = (theme && theme !== 'midnight' ? theme : 'amber').toLowerCase();
   const p = profile || (window.activeUserProfile || (window.modalPresets && window.modalPresets[t]) || {
     name: 'Your Name',
     title: 'Full-Stack Developer & Creator',
@@ -2388,7 +2388,7 @@ window.renderLiveThemeStage = function(theme, force) {
   const iframe = document.getElementById('themeLiveIframe');
   if (!iframe) return;
 
-  const currentTheme = (theme || 'midnight').toLowerCase();
+  const currentTheme = (theme && theme !== 'midnight' ? theme : 'amber').toLowerCase();
   const meta = (window.PortfoolioThemeCatalog && window.PortfoolioThemeCatalog.getTheme(currentTheme)) || {
     id: currentTheme,
     title: currentTheme.charAt(0).toUpperCase() + currentTheme.slice(1),
@@ -2426,7 +2426,7 @@ window.renderLiveThemeStage = function(theme, force) {
 };
 
 window.selectThemeLive = function(theme) {
-  const t = (theme || 'midnight').toLowerCase();
+  const t = (theme && theme !== 'midnight' ? theme : 'amber').toLowerCase();
 
   // Update radio inputs in Studio grid
   const radio = document.querySelector(`#edTplGrid input[name="edtpl"][value="${t}"]`);
@@ -2473,13 +2473,13 @@ window.setStageDeviceMode = function(device) {
 
 window.refreshLiveThemeStage = function() {
   const selInp = document.querySelector('#edTplGrid input[name="edtpl"]:checked');
-  const t = (selInp ? selInp.value : ((window.activeUserProfile && window.activeUserProfile.template) || 'midnight')).toLowerCase();
+  const t = (selInp ? selInp.value : ((window.activeUserProfile && window.activeUserProfile.template && window.activeUserProfile.template !== 'midnight') ? window.activeUserProfile.template : 'amber')).toLowerCase();
   window.renderLiveThemeStage(t, true);
 };
 
 window.openCurrentThemeExternal = function() {
   const selInp = document.querySelector('#edTplGrid input[name="edtpl"]:checked');
-  const t = (selInp ? selInp.value : ((window.activeUserProfile && window.activeUserProfile.template) || 'midnight')).toLowerCase();
+  const t = (selInp ? selInp.value : ((window.activeUserProfile && window.activeUserProfile.template && window.activeUserProfile.template !== 'midnight') ? window.activeUserProfile.template : 'amber')).toLowerCase();
   const u = (window.activeUserProfile && window.activeUserProfile.username) || 'yourname';
   const previewUrl = `/?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}&preview=1`;
   window.open(previewUrl, '_blank');
@@ -2537,7 +2537,7 @@ window.initThemeLiveStage = function() {
 
   // Initial stage render
   const selInp = document.querySelector('#edTplGrid input[name="edtpl"]:checked');
-  const initTheme = (selInp ? selInp.value : ((window.activeUserProfile && window.activeUserProfile.template) || 'midnight')).toLowerCase();
+  const initTheme = (selInp ? selInp.value : ((window.activeUserProfile && window.activeUserProfile.template && window.activeUserProfile.template !== 'midnight') ? window.activeUserProfile.template : 'amber')).toLowerCase();
   window.renderLiveThemeStage(initTheme);
 };
 

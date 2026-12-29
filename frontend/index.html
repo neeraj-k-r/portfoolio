@@ -301,10 +301,6 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
     <div class="lx-gallery">
       
             <!-- Developer Themes (35) -->
-      <button class="lx-theme-card" data-track="tech" data-theme="midnight" data-name="Midnight Wow" aria-label="Preview Midnight Wow theme">
-        <span class="lx-tp lx-tp-midnight"><i class="lx-tp-nav"></i><i class="lx-tp-hero"></i><i class="lx-tp-cards"></i><i class="lx-tp-cards"></i></span>
-        <span class="lx-theme-name">Midnight <em>Dark neon</em></span>
-      </button>
       <button class="lx-theme-card" data-track="tech" data-theme="minimal" data-name="Minimal Clean" aria-label="Preview Minimal Clean theme">
         <span class="lx-tp lx-tp-minimal"><i class="lx-tp-nav"></i><i class="lx-tp-hero"></i><i class="lx-tp-cards"></i><i class="lx-tp-cards"></i></span>
         <span class="lx-theme-name">Minimal <em>ATS clean</em></span>
@@ -822,10 +818,9 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
         </div>
       </div>
       <div class="lx-modal-foot">
-        <span class="lx-modal-name" id="modalThemeName">Midnight Wow</span>
+        <span class="lx-modal-name" id="modalThemeName">Minimal Clean</span>
         <div class="footer-themes" id="modalThemes">
-          <button class="footer-theme-btn active" data-theme="midnight">Midnight</button>
-          <button class="footer-theme-btn" data-theme="minimal">Minimal</button>
+          <button class="footer-theme-btn active" data-theme="minimal">Minimal</button>
           <button class="footer-theme-btn" data-theme="terminal">Terminal</button>
           <button class="footer-theme-btn" data-theme="creative">Creative</button>
           <button class="footer-theme-btn" data-theme="aurora">Aurora</button>
@@ -1105,8 +1100,7 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
             <div class="tpl-grid" id="tplGrid">
               
             <!-- Developer Themes (35) -->
-              <label class="tpl-card selected" data-vtrack="tech"><input type="radio" name="tpl" value="midnight" checked><div class="tpl-preview midnight">🌌</div><div class="tpl-meta"><b>Midnight Wow</b><span>Dark + neon • Dev/AI</span></div></label>
-              <label class="tpl-card" data-vtrack="tech"><input type="radio" name="tpl" value="minimal"><div class="tpl-preview minimal">📄</div><div class="tpl-meta"><b>Minimal Clean</b><span>Light • ATS friendly</span></div></label>
+              <label class="tpl-card selected" data-vtrack="tech"><input type="radio" name="tpl" value="minimal" checked><div class="tpl-preview minimal">📄</div><div class="tpl-meta"><b>Minimal Clean</b><span>Light • ATS friendly</span></div></label>
               <label class="tpl-card" data-vtrack="tech"><input type="radio" name="tpl" value="terminal"><div class="tpl-preview terminal">>_</div><div class="tpl-meta"><b>Terminal Hacker</b><span>Mono • Backend/OSS</span></div></label>
               <label class="tpl-card" data-vtrack="tech"><input type="radio" name="tpl" value="creative"><div class="tpl-preview creative">🎨</div><div class="tpl-meta"><b>Creative Pop</b><span>Gradient • Frontend</span></div></label>
               <label class="tpl-card" data-vtrack="tech"><input type="radio" name="tpl" value="aurora"><div class="tpl-preview aurora">🔮</div><div class="tpl-meta"><b>Aurora Glass</b><span>Glass • Pastel</span></div></label>
@@ -1432,7 +1426,6 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
               <span class="divider-sub">High-performance engineering, IDE themes &amp; minimal portfolios</span>
             </div>
             <!-- Developer Themes (35) -->
-            <label class="tpl-card" data-vtrack="tech"><input type="radio" name="edtpl" value="midnight"><div class="tpl-preview midnight">🌌</div><div class="tpl-meta"><b>Midnight Wow</b><span>Dark neon theme</span></div></label>
             <label class="tpl-card" data-vtrack="tech"><input type="radio" name="edtpl" value="minimal"><div class="tpl-preview minimal">📄</div><div class="tpl-meta"><b>Minimal Clean</b><span>Light ATS design</span></div></label>
             <label class="tpl-card" data-vtrack="tech"><input type="radio" name="edtpl" value="terminal"><div class="tpl-preview terminal">>_</div><div class="tpl-meta"><b>Terminal Hacker</b><span>Hacker green mono</span></div></label>
             <label class="tpl-card" data-vtrack="tech"><input type="radio" name="edtpl" value="creative"><div class="tpl-preview creative">🎨</div><div class="tpl-meta"><b>Creative Pop</b><span>Playful gradient</span></div></label>
@@ -2096,11 +2089,11 @@ label.flabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:u
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.1/mammoth.browser.min.js"></script>
 <script src="../backend/supabase-config.js"></script>
 <script src="admin-analytics.js"></script>
-<script src="app.js?v=20261129"></script>
+<script src="app.js?v=20261229"></script>
 <script src="crop.js"></script>
 <script src="evidence.js"></script>
 <script src="cloudinary-config.js"></script>
-<script src="theme-catalog.js?v=20261202"></script>
+<script src="theme-catalog.js?v=20261229"></script>
 <script src="templates.js"></script>
 <script src="resume.js"></script>
 <script src="linkedin-import.js"></script>
@@ -2864,7 +2857,8 @@ function setupUserDashboardView(profile) {
     // Template selection (paint saved choice; clicks update highlight + radio)
     document.querySelectorAll('#edTplGrid .tpl-card').forEach(c => {
       const inp = c.querySelector('input');
-      const on = inp && inp.value === (profile.template || (visual ? 'gallery' : 'midnight'));
+      const resolvedTpl = (profile.template && profile.template !== 'midnight') ? profile.template : (visual ? 'gallery' : 'amber');
+      const on = inp && inp.value === resolvedTpl;
       c.classList.toggle('selected', on);
       if(inp) inp.checked = on;
       c.onclick = () => {
@@ -2902,11 +2896,7 @@ function setupUserDashboardView(profile) {
       const barCopy = document.querySelector('#themeDiversityBar .theme-diversity-copy');
       const currentTpl = (document.querySelector('#edTplGrid input[name=edtpl]:checked') || {}).value || profile.template || '';
       if (barCopy) {
-        if (currentTpl === 'midnight') {
-          barCopy.innerHTML = '<strong>✨ You’re on the classic Midnight theme</strong><span>Stand out with a distinctive look — try one of these fresh picks or click Surprise Me.</span>';
-        } else {
-          barCopy.innerHTML = '<strong>✨ Stand out from the default</strong><span>Explore themes tailored to your style or let us pick a fresh look for you.</span>';
-        }
+        barCopy.innerHTML = '<strong>✨ Stand out from the crowd</strong><span>Explore themes tailored to your style or let us pick a fresh look for you.</span>';
       }
       if (!picksEl || !window.PortfoolioThemeCatalog || typeof window.PortfoolioThemeCatalog.getTrackThemeRecommendations !== 'function') return;
       const recs = window.PortfoolioThemeCatalog.getTrackThemeRecommendations(visual ? 'visual' : 'tech', 4, currentTpl);
@@ -2990,7 +2980,7 @@ async function paintFeaturedPortfolios() {
   }
   if (empty) empty.style.display = 'none';
   grid.innerHTML = profiles.map(p => `
-    <div class="dir-card" data-theme="${((p.template || 'midnight').toLowerCase())}">
+    <div class="dir-card" data-theme="${(((p.template && p.template !== 'midnight') ? p.template : 'amber').toLowerCase())}">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
         <span style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#4f46e5,#6366f1)">${(p.name || p.username || '?').trim().charAt(0).toUpperCase()}</span>
         <h3 style="margin:0">${esc(p.name || p.username)}</h3>
@@ -3008,7 +2998,7 @@ function paintTrackTabs(profile) {
 
   const currentTrack = visual ? 'visual' : 'tech';
   const trackCards = Array.from(document.querySelectorAll(`#edTplGrid .tpl-card[data-vtrack="${currentTrack}"]`));
-  const totalCount = trackCards.length || (visual ? 28 : 36);
+  const totalCount = trackCards.length || (visual ? 28 : 35);
   let darkCount = 0;
   let minCount = 0;
   if (window.PortfoolioThemeCatalog && typeof window.PortfoolioThemeCatalog.getTheme === 'function') {
@@ -3496,7 +3486,7 @@ if ($('builderForm')) {
       const inp = c.querySelector('input');
       const prev = c.querySelector('.tpl-preview');
       if (!inp || !prev || prev.dataset.thumbed) return;
-      const theme = (inp.value || 'midnight').toLowerCase();
+      const theme = (inp.value || 'amber').toLowerCase();
       const name = (c.querySelector('.tpl-meta b')?.textContent || theme).trim();
       const meta = (window.PortfoolioThemeCatalog && window.PortfoolioThemeCatalog.getTheme(theme)) || {
         title: name,
@@ -3730,7 +3720,7 @@ if ($('builderForm')) {
     const curIsVisual = ['gallery', 'studio', 'noir', 'museum', 'catalog', 'bloom', 'motion', 'atelier', 'cinema', 'arch', 'zine', 'zen', 'desire', 'lumina', 'vogue', 'filmstrip', 'biennale', 'pavilion', 'documenta', 'triennale', 'sketchbook', 'salon', 'illustra', 'techno', 'analog', 'mythos', 'lo', 'mara'].includes(curVal);
     let wantTpl = curVal;
     if (visual && !curIsVisual) wantTpl = 'gallery';
-    else if (!visual && curIsVisual) wantTpl = 'midnight';
+    else if (!visual && curIsVisual) wantTpl = 'amber';
     const wantInp = document.querySelector(`#tplGrid input[value="${wantTpl}"]`);
     if (wantInp) {
       document.querySelectorAll('#tplGrid .tpl-card').forEach(x => x.classList.remove('selected'));
@@ -3756,7 +3746,7 @@ if ($('builderForm')) {
       }
     }
 
-    const template = (document.querySelector('#tplGrid input[name=tpl]:checked') || {}).value || (claimTrack() === 'visual' ? 'gallery' : 'midnight');
+    const template = (document.querySelector('#tplGrid input[name=tpl]:checked') || {}).value || (claimTrack() === 'visual' ? 'gallery' : 'amber');
     const manual = $('inP1t').value.trim() ? [{ title: $('inP1t').value.trim(), desc: $('inP1d').value.trim() || 'Featured build.', url: $('inP1u').value.trim() || '#', stars: 'Featured',
       technologies: readTechGrid($('inP1techGrid'), $('inP1techCustom')), demoUrl: $('inP1demo').value.trim() }] : [];
     const picked = [...$('ghRepoList').querySelectorAll('input:checked')].map(c => repoToProject(wizardGhRepos[+c.dataset.i]));
@@ -3835,7 +3825,7 @@ async function saveStudio() {
         { num: $('edStat3Num') ? $('edStat3Num').value.trim() : '', label: $('edStat3Label') ? $('edStat3Label').value.trim() : '' },
         { num: $('edStat4Num') ? $('edStat4Num').value.trim() : '', label: $('edStat4Label') ? $('edStat4Label').value.trim() : '' },
       ].filter(s => s.num || s.label),
-      template: (document.querySelector('input[name=edtpl]:checked') || {}).value || activeUserProfile.template || 'midnight',
+      template: (document.querySelector('input[name=edtpl]:checked') || {}).value || (activeUserProfile.template && activeUserProfile.template !== 'midnight' ? activeUserProfile.template : 'amber'),
       avatarUrl: finalAvatar,
       avatar_url: finalAvatar,
       photo: finalAvatar,
@@ -4106,7 +4096,7 @@ if ($('testPetBtn')) $('testPetBtn').onclick = () => {
 };
 if ($('edPreviewThemeBtn')) $('edPreviewThemeBtn').onclick = () => {
   const selInp = document.querySelector('#edTplGrid input[name="edtpl"]:checked');
-  const tpl = (selInp ? selInp.value : ((activeUserProfile && activeUserProfile.template) || 'midnight')).toLowerCase();
+  const tpl = (selInp ? selInp.value : ((activeUserProfile && activeUserProfile.template && activeUserProfile.template !== 'midnight') ? activeUserProfile.template : 'amber')).toLowerCase();
   const u = (activeUserProfile && activeUserProfile.username) || 'yourname';
   const previewUrl = `/?u=${encodeURIComponent(u)}&t=${encodeURIComponent(tpl)}&preview=1`;
   window.open(previewUrl, '_blank');
@@ -5370,7 +5360,7 @@ async function renderDir() {
       return;
     }
     $('dirGrid').innerHTML = profiles.map(p => `
-      <div class="dir-card" data-theme="${((p.template || 'midnight').toLowerCase())}">
+      <div class="dir-card" data-theme="${(((p.template && p.template !== 'midnight') ? p.template : 'amber').toLowerCase())}">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
           <span style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#4f46e5,#6366f1)">${(p.name || p.username || '?').trim().charAt(0).toUpperCase()}</span>
           <h3 style="margin:0">${esc(p.name || p.username)}</h3>
@@ -5416,7 +5406,6 @@ async function paintLiveCount() {
   const previewSkills = document.getElementById('previewSkills');
 
   const themeData = {
-    midnight: { bg: 'linear-gradient(160deg, #0b1226, #131b3a)', avatar: 'linear-gradient(135deg,#6c6cf5,#22d3ee)', name: 'Your Name', title: 'Full-Stack Developer', desc: 'Building scalable web apps. Open to opportunities.', skills: ['React', 'TypeScript', 'Node.js', 'Python'] },
     minimal: { bg: '#f1f5f9', avatar: '#0f172a', name: 'Your Name', title: 'Software Engineer', desc: 'Clean code, clean design. Minimalist at heart.', skills: ['Go', 'Rust', 'PostgreSQL', 'Docker'] },
     terminal: { bg: '#0a0f0a', avatar: 'linear-gradient(135deg,#15803d,#22c55e)', name: 'user@portfoolio', title: 'Backend Engineer', desc: 'vim > everything. Linux. Containers. Automation.', skills: ['Go', 'Linux', 'Kubernetes', 'Bash'] },
     creative: { bg: 'linear-gradient(150deg, #fdf2f8, #ede9fe)', avatar: 'linear-gradient(135deg,#ec4899,#8b5cf6)', name: 'Your Name', title: 'Creative Developer', desc: 'Where code meets art. Interactive experiences.', skills: ['React', 'Three.js', 'GSAP', 'CSS'] },
@@ -5424,7 +5413,7 @@ async function paintLiveCount() {
   };
 
   function applyTheme(theme) {
-    const data = themeData[theme] || themeData.midnight;
+    const data = themeData[theme] || themeData.minimal;
     document.body.dataset.theme = theme;
     if (previewAvatar) {
       previewAvatar.style.background = data.avatar;
@@ -5467,7 +5456,7 @@ async function paintLiveCount() {
       dirCards.forEach(card => {
         const theme = card.dataset.theme || '';
         const isVisible = filter === 'all' ||
-          (filter === 'developer' && ['midnight', 'minimal', 'terminal', 'editorial', 'aurora'].includes(theme)) ||
+          (filter === 'developer' && ['amber', 'minimal', 'terminal', 'editorial', 'aurora'].includes(theme)) ||
           (filter === 'designer' && ['creative', 'aurora', 'afterglow', 'ultraviolet', 'tidepool', 'bloom'].includes(theme)) ||
           (filter === 'writer' && ['editorial', 'minimal'].includes(theme)) ||
           (filter === 'student' && ['tidepool', 'minimal'].includes(theme));
